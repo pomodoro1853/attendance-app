@@ -38,4 +38,5 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/attendance/list', [AttendanceRecordController::class, 'index']);
     // {id} は数字だけにする。/attendance/list などが {id} に吸い込まれないようにするため
     Route::get('/attendance/{id}', [AttendanceRecordController::class, 'show'])->whereNumber('id');
+    Route::post('/attendance/{id}', [AttendanceRecordController::class, 'update'])->whereNumber('id');
 });

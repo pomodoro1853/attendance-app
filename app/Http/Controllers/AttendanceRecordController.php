@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\AttendanceCorrectionRequest;
 use App\Models\Application;
 use App\Models\AttendanceRecord;
 use Carbon\CarbonPeriod;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 // 勤怠一覧画面（US007）と勤怠詳細画面（US008）。一般ユーザー用
@@ -36,6 +39,41 @@ class AttendanceRecordController extends Controller
                 'comment' => $record->comment,
             ],
         ]);
+    }
+
+    // 修正申請を作る（FN030）。入力チェックは AttendanceCorrectionRequest が先に済ませている
+    public function update(AttendanceCorrectionRequest $request, int $id): RedirectResponse
+    {
+        $record = AttendanceRecord::findOrFail($id);
+        abort_if($record->user_id !== $request->user()->id, 403);
+
+        // 申請と申請の休憩は、両方そろって保存する。途中で失敗したら、どちらも保存しない
+        DB::transaction(function () use ($request, $record) {
+            $application = new Application([
+                'new_date' => $record->date,
+                'new_clock_in' => $request->input('new_clock_in'),
+                'new_clock_out' => $request->input('new_clock_out'),
+                'comment' => $request->input('comment'),
+                'approval_status' => Application::STATUS_PENDING,
+            ]);
+            // user_id・attendance_record_id は $fillable に入れていないので、直接入れる（clockIn と同じ）
+            $application->user_id = $record->user_id;
+            $application->attendance_record_id = $record->id;
+            $application->save();
+
+            foreach ($request->input('new_break_in', []) as $index => $breakIn) {
+                // 末尾の空の休憩欄（何も入れていない行）は保存しない
+                if ($breakIn === null) {
+                    continue;
+                }
+                $application->proposalBreaks()->create([
+                    'break_in' => $breakIn,
+                    'break_out' => $request->input("new_break_out.$index"),
+                ]);
+            }
+        });
+
+        return redirect('/attendance/'.$id);
     }
 
     // 休憩を、ビューの入力欄に入れる形（['break_in' => '12:00', 'break_out' => '13:00'] の並び）にする
@@ -78,7 +116,7 @@ class AttendanceRecordController extends Controller
     private function targetMonth(?string $date): Carbon
     {
         if ($date !== null && preg_match('/^\d{4}-\d{2}$/', $date) === 1) {
-            return Carbon::createFromFormat('Y-m-d', $date . '-01')->startOfDay();
+            return Carbon::createFromFormat('Y-m-d', $date.'-01')->startOfDay();
         }
 
         return today()->startOfMonth();
