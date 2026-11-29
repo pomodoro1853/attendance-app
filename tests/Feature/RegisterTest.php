@@ -52,7 +52,7 @@ class RegisterTest extends TestCase
         $response->assertSessionHasErrors(['email' => 'メールアドレスはメール形式で入力してください']);
     }
 
-    // 登録済みのメールアドレス → 「このメールアドレスは既に登録されています」（基本設計書 根拠メモ・Q-031）
+    // 登録済みのメールアドレス → 「このメールアドレスは既に登録されています」（文言は基本設計書のバリデーションの根拠メモ）
     public function test_email_must_be_unique(): void
     {
         User::factory()->create(['email' => 'test@example.com']);

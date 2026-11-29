@@ -58,7 +58,7 @@ class FortifyServiceProvider extends ServiceProvider
                 return null;
             }
 
-            // 管理者は /admin/login から、一般ユーザーは /login からだけ入れる（Q-021・Q-016）
+            // 管理者は /admin/login から、一般ユーザーは /login からだけ入れる
             if ($user->admin_status !== $request->is('admin/login')) {
                 return null;
             }

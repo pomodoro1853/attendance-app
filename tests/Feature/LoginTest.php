@@ -8,7 +8,7 @@ use Tests\TestCase;
 
 /**
  * テストケース一覧 ID2「ログイン認証機能（一般ユーザー）」。US002 ログイン（FN006〜FN010）。
- * 管理者を拒否するテストは Q-021（A: 拒否して「ログイン情報が登録されていません」）による。
+ * 管理者は一般ユーザーのログイン画面からは入れない（拒否して「ログイン情報が登録されていません」を出す）。
  */
 class LoginTest extends TestCase
 {
@@ -81,7 +81,7 @@ class LoginTest extends TestCase
         $response->assertRedirect('/attendance');
     }
 
-    // 管理者が一般ユーザーのログイン画面から入ろうとした → 拒否して「ログイン情報が登録されていません」（Q-021）
+    // 管理者が一般ユーザーのログイン画面から入ろうとした → 拒否して「ログイン情報が登録されていません」
     public function test_admin_cannot_login_from_user_login_page(): void
     {
         $this->createUser(['admin_status' => true]);
