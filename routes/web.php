@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\LoginController as AdminLoginController;
+use App\Http\Controllers\ApplicationController;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\AttendanceRecordController;
 use Illuminate\Support\Facades\Auth;
@@ -39,4 +40,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // {id} は数字だけにする。/attendance/list などが {id} に吸い込まれないようにするため
     Route::get('/attendance/{id}', [AttendanceRecordController::class, 'show'])->whereNumber('id');
     Route::post('/attendance/{id}', [AttendanceRecordController::class, 'update'])->whereNumber('id');
+    // 申請一覧（一般ユーザーは自分の申請。管理者の一覧は同じ URL で後で足す）
+    Route::get('/stamp_correction_request/list', [ApplicationController::class, 'index']);
 });
