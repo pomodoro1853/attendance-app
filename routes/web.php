@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AttendanceRecordController as AdminAttendanceRecordController;
 use App\Http\Controllers\Admin\LoginController as AdminLoginController;
 use App\Http\Controllers\ApplicationController;
 use App\Http\Controllers\AttendanceController;
@@ -31,6 +32,11 @@ Route::get('/', function () {
 Route::get('/admin/login', [AdminLoginController::class, 'create'])->middleware('guest');
 Route::post('/admin/login', [AuthenticatedSessionController::class, 'store'])->middleware(['guest', 'throttle:login']);
 Route::post('/admin/logout', [AuthenticatedSessionController::class, 'destroy'])->middleware('auth');
+
+// 管理者の画面。一般ユーザーが開くと 403（画面の隔離）
+Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
+    Route::get('/attendance/list', [AdminAttendanceRecordController::class, 'index']);
+});
 
 // 一般ユーザーの画面。メールの確認が済んでいない人は、メール認証誘導画面へ送られる（FN011）
 Route::middleware(['auth', 'verified'])->group(function () {
