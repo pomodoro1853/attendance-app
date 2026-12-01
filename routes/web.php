@@ -42,4 +42,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/attendance/{id}', [AttendanceRecordController::class, 'update'])->whereNumber('id');
     // 申請一覧（一般ユーザーは自分の申請。管理者の一覧は同じ URL で後で足す）
     Route::get('/stamp_correction_request/list', [ApplicationController::class, 'index']);
+    // 申請一覧の「詳細」の行き先。申請した内容を閲覧だけで見せる
+    Route::get('/application/{id}', [ApplicationController::class, 'show'])->whereNumber('id');
 });
