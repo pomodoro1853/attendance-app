@@ -38,16 +38,20 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
     Route::get('/attendance/list', [AdminAttendanceRecordController::class, 'index']);
 });
 
-// 一般ユーザーの画面。メールの確認が済んでいない人は、メール認証誘導画面へ送られる（FN011）
-Route::middleware(['auth', 'verified'])->group(function () {
+// 一般ユーザーだけの画面。管理者が開くと 403（画面の隔離）。メールの確認が済んでいない人は、メール認証誘導画面へ送られる（FN011）
+Route::middleware(['auth', 'verified', 'general'])->group(function () {
     Route::get('/attendance', [AttendanceController::class, 'index']);
     Route::post('/attendance', [AttendanceController::class, 'store']);
     Route::get('/attendance/list', [AttendanceRecordController::class, 'index']);
+    // 申請一覧の「詳細」の行き先。申請した内容を閲覧だけで見せる
+    Route::get('/application/{id}', [ApplicationController::class, 'show'])->whereNumber('id');
+});
+
+// 一般ユーザーと管理者で共有する画面（同じ URL で、権限によって中身を出し分ける）
+Route::middleware(['auth', 'verified'])->group(function () {
     // {id} は数字だけにする。/attendance/list などが {id} に吸い込まれないようにするため
     Route::get('/attendance/{id}', [AttendanceRecordController::class, 'show'])->whereNumber('id');
     Route::post('/attendance/{id}', [AttendanceRecordController::class, 'update'])->whereNumber('id');
     // 申請一覧（一般ユーザーは自分の申請。管理者の一覧は同じ URL で後で足す）
     Route::get('/stamp_correction_request/list', [ApplicationController::class, 'index']);
-    // 申請一覧の「詳細」の行き先。申請した内容を閲覧だけで見せる
-    Route::get('/application/{id}', [ApplicationController::class, 'show'])->whereNumber('id');
 });

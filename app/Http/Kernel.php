@@ -5,6 +5,7 @@ namespace App\Http;
 use App\Http\Middleware\Authenticate;
 use App\Http\Middleware\EncryptCookies;
 use App\Http\Middleware\EnsureUserIsAdmin;
+use App\Http\Middleware\EnsureUserIsGeneral;
 use App\Http\Middleware\PreventRequestsDuringMaintenance;
 use App\Http\Middleware\RedirectIfAuthenticated;
 use App\Http\Middleware\TrimStrings;
@@ -90,5 +91,7 @@ class Kernel extends HttpKernel
         'verified' => EnsureEmailIsVerified::class,
         // 管理者だけを通す（ルートで ->middleware('admin') と書けるようにする）
         'admin' => EnsureUserIsAdmin::class,
+        // 一般ユーザーだけを通す（ルートで ->middleware('general') と書けるようにする）
+        'general' => EnsureUserIsGeneral::class,
     ];
 }
