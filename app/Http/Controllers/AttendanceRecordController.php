@@ -13,38 +13,62 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
-// 勤怠一覧画面（US007）と勤怠詳細画面（US008）。一般ユーザー用
+// 勤怠一覧画面（US007）と勤怠詳細画面（一般 US008・管理者 US011。同じ URL を権限で出し分ける）
 class AttendanceRecordController extends Controller
 {
-    // 勤怠詳細を出す（FN026）。無い id は 404、他の人の勤怠は 403
+    // 勤怠詳細を出す（FN026・FN037）。無い id は 404。一般ユーザーが他の人の勤怠を開くと 403
     public function show(Request $request, int $id): View
     {
         $record = AttendanceRecord::with('breaks')->findOrFail($id);
-        abort_if($record->user_id !== $request->user()->id, 403);
 
-        $date = Carbon::parse($record->date);
+        // 管理者は、誰の勤怠でも開ける。名前の欄には、ログイン中の管理者ではなく勤怠の持ち主を出す
+        if ($request->user()->admin_status) {
+            return view('admin.admin-detail', [
+                'user' => $record->user,
+                'attendanceRecord' => $this->detailData($record),
+            ]);
+        }
+
+        abort_if($record->user_id !== $request->user()->id, 403);
 
         return view('user.user-detail', [
             'user' => $request->user(),
-            'data' => [
-                'id' => $record->id,
-                // 承認待ちの申請があれば、ビューは閲覧だけの表示に切り替わる（FN027）
+            // 承認待ちの申請があれば、ビューは閲覧だけの表示に切り替わる（FN027）
+            'data' => $this->detailData($record) + [
                 'application' => $record->applications()->where('approval_status', Application::STATUS_PENDING)->first(),
-                'year' => $date->format('Y年'),
-                'date' => $date->format('n月j日'),
-                'clock_in' => Carbon::parse($record->clock_in)->format('H:i'),
-                // 出勤中の日は退勤の時刻がまだ無い（一覧の buildRows と同じ守り）
-                'clock_out' => $record->clock_out !== null ? Carbon::parse($record->clock_out)->format('H:i') : '',
-                'breaks' => $this->formatBreaks($record),
-                'comment' => $record->comment,
             ],
         ]);
     }
 
-    // 修正申請を作る（FN030）。入力チェックは AttendanceCorrectionRequest が先に済ませている
+    // 詳細画面の入力欄に入れる値。一般と管理者のビューで同じ形を使う
+    private function detailData(AttendanceRecord $record): array
+    {
+        $date = Carbon::parse($record->date);
+
+        return [
+            'id' => $record->id,
+            'year' => $date->format('Y年'),
+            'date' => $date->format('n月j日'),
+            'clock_in' => Carbon::parse($record->clock_in)->format('H:i'),
+            // 出勤中の日は退勤の時刻がまだ無い（一覧の buildRows と同じ守り）
+            'clock_out' => $record->clock_out !== null ? Carbon::parse($record->clock_out)->format('H:i') : '',
+            'breaks' => $this->formatBreaks($record),
+            'comment' => $record->comment,
+        ];
+    }
+
+    // 「修正」を受ける。一般ユーザーは修正申請を作り（FN030）、管理者は勤怠を直接直す（FN040）。
+    // 入力チェックは AttendanceCorrectionRequest が先に済ませている
     public function update(AttendanceCorrectionRequest $request, int $id): RedirectResponse
     {
         $record = AttendanceRecord::findOrFail($id);
+
+        if ($request->user()->admin_status) {
+            $this->updateDirectly($request, $record);
+
+            return redirect('/attendance/' . $id);
+        }
+
         abort_if($record->user_id !== $request->user()->id, 403);
 
         // 申請と申請の休憩は、両方そろって保存する。途中で失敗したら、どちらも保存しない
@@ -73,7 +97,35 @@ class AttendanceRecordController extends Controller
             }
         });
 
-        return redirect('/attendance/'.$id);
+        return redirect('/attendance/' . $id);
+    }
+
+    // 管理者の直接修正（FN040）。勤怠の時刻・備考を書き換え、休憩は入力された内容に置き換える
+    private function updateDirectly(AttendanceCorrectionRequest $request, AttendanceRecord $record): void
+    {
+        // 勤怠と休憩は、両方そろって直す。途中で失敗したら、どちらも元のまま
+        DB::transaction(function () use ($request, $record) {
+            // 持ち主（user_id）と日付は変えない。直すのは画面で入力できる3つの欄だけ
+            $record->update([
+                'clock_in' => $request->input('new_clock_in'),
+                'clock_out' => $request->input('new_clock_out'),
+                'comment' => $request->input('comment'),
+            ]);
+
+            // 今の休憩を消してから作り直す（何件を直し、何件を足したかを比べなくて済む）
+            $record->breaks()->delete();
+
+            foreach ($request->input('new_break_in', []) as $index => $breakIn) {
+                // 末尾の空の休憩欄（何も入れていない行）は保存しない
+                if ($breakIn === null) {
+                    continue;
+                }
+                $record->breaks()->create([
+                    'break_in' => $breakIn,
+                    'break_out' => $request->input("new_break_out.$index"),
+                ]);
+            }
+        });
     }
 
     // 休憩を、ビューの入力欄に入れる形（['break_in' => '12:00', 'break_out' => '13:00'] の並び）にする
@@ -116,7 +168,7 @@ class AttendanceRecordController extends Controller
     private function targetMonth(?string $date): Carbon
     {
         if ($date !== null && preg_match('/^\d{4}-\d{2}$/', $date) === 1) {
-            return Carbon::createFromFormat('Y-m-d', $date.'-01')->startOfDay();
+            return Carbon::createFromFormat('Y-m-d', $date . '-01')->startOfDay();
         }
 
         return today()->startOfMonth();
