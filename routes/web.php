@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AttendanceRecordController as AdminAttendanceRecordController;
 use App\Http\Controllers\Admin\LoginController as AdminLoginController;
+use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\ApplicationController;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\AttendanceRecordController;
@@ -36,6 +37,7 @@ Route::post('/admin/logout', [AuthenticatedSessionController::class, 'destroy'])
 // 管理者の画面。一般ユーザーが開くと 403（画面の隔離）
 Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
     Route::get('/attendance/list', [AdminAttendanceRecordController::class, 'index']);
+    Route::get('/staff/list', [StaffController::class, 'index']);
 });
 
 // 一般ユーザーだけの画面。管理者が開くと 403（画面の隔離）。メールの確認が済んでいない人は、メール認証誘導画面へ送られる（FN011）
