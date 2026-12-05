@@ -7,12 +7,20 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 
-// 申請一覧と申請の詳細（US009。一般ユーザーは自分の申請だけを見る）
+// 申請一覧と申請の詳細（US009・US014。一般ユーザーは自分の申請、管理者は全員の申請を見る）
 class ApplicationController extends Controller
 {
     // 申請一覧を表示する（FN031・FN032）。承認待ちと承認済みのタブ分けは、ビューが approval_status の文字で行う
     public function index(Request $request): View
     {
+        // 管理者には、全員の申請を見せる（US014。FN047・FN048）。一般ユーザーと同じ URL なので、ここで分ける
+        if ($request->user()->admin_status !== false) {
+            // ビューが1行ごとに申請した人と勤怠を使うので、先にまとめて読む（大文字はビューの書き方に合わせる）
+            $applications = Application::with(['user', 'AttendanceRecord'])->orderBy('id')->get();
+
+            return view('admin.admin-application-list', compact('applications'));
+        }
+
         $user = $request->user();
         // 自分の申請だけを、申請した順（古い順）に取る
         $applications = $user->applications()->orderBy('id')->get();
