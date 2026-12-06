@@ -1,0 +1,59 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Application;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
+
+// 修正申請の承認画面と承認（US015。管理者だけ）
+class ApplicationController extends Controller
+{
+    // 選んだ申請の中身を、承認画面に出す（FN050）
+    public function show(int $id): View
+    {
+        // ビューが申請した人の名前と休憩を使うので、一緒に読む。無い番号なら 404
+        $application = Application::with(['user', 'proposalBreaks'])->findOrFail($id);
+
+        return view('admin.admin-application-detail', [
+            'application' => $application,
+            'user' => $application->user,
+        ]);
+    }
+
+    // 「承認」を受ける（FN051）。申請の内容で勤怠を書き換え、申請を承認済みにする
+    public function approve(int $id): RedirectResponse
+    {
+        $application = Application::with(['attendanceRecord', 'proposalBreaks'])->findOrFail($id);
+        $record = $application->attendanceRecord;
+
+        // 勤怠・休憩・申請の状態は、全部そろって変える。途中で失敗したら、どれも元のまま
+        DB::transaction(function () use ($application, $record) {
+            $record->update([
+                'clock_in' => $application->new_clock_in,
+                'clock_out' => $application->new_clock_out,
+                'comment' => $application->comment,
+            ]);
+
+            // 今の休憩は全部消し、申請の休憩で作り直す（数が違っても、そのまま置き換わる）
+            $record->breaks()->delete();
+
+            // 申請の休憩の列名は break_in・break_out（new_ が付くのは申請そのものの列だけ）
+            foreach ($application->proposalBreaks as $break) {
+                $record->breaks()->create([
+                    'break_in' => $break->break_in,
+                    'break_out' => $break->break_out,
+                ]);
+            }
+
+            $application->update([
+                'approval_status' => Application::STATUS_APPROVED,
+            ]);
+        });
+
+        // 同じ画面に戻ると、ボタンの代わりに「承認済み」が出る
+        return redirect('/stamp_correction_request/approve/'.$id);
+    }
+}

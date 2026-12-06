@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\ApplicationController as AdminApplicationController;
 use App\Http\Controllers\Admin\AttendanceRecordController as AdminAttendanceRecordController;
 use App\Http\Controllers\Admin\LoginController as AdminLoginController;
 use App\Http\Controllers\Admin\StaffAttendanceController;
@@ -41,6 +42,13 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
     Route::get('/staff/list', [StaffController::class, 'index']);
     Route::get('/attendance/staff/{id}', [StaffAttendanceController::class, 'index'])->whereNumber('id');
 });
+// 修正申請の承認画面（US015）と CSV 出力（FN045）。URL が /admin で始まらないので、上のまとまりの外で管理者だけに絞る
+Route::middleware(['auth', 'admin'])->group(function () {
+    Route::get('/stamp_correction_request/approve/{id}', [AdminApplicationController::class, 'show'])->whereNumber('id');
+    Route::post('/stamp_correction_request/approve/{id}', [AdminApplicationController::class, 'approve'])->whereNumber('id');
+    // スタッフ別勤怠一覧の「CSV出力」。送り先は、画面のフォームに合わせて /export
+    Route::post('/export', [StaffAttendanceController::class, 'export']);
+});
 
 // 一般ユーザーだけの画面。管理者が開くと 403（画面の隔離）。メールの確認が済んでいない人は、メール認証誘導画面へ送られる（FN011）
 Route::middleware(['auth', 'verified', 'general'])->group(function () {
@@ -56,6 +64,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // {id} は数字だけにする。/attendance/list などが {id} に吸い込まれないようにするため
     Route::get('/attendance/{id}', [AttendanceRecordController::class, 'show'])->whereNumber('id');
     Route::post('/attendance/{id}', [AttendanceRecordController::class, 'update'])->whereNumber('id');
-    // 申請一覧（一般ユーザーは自分の申請。管理者の一覧は同じ URL で後で足す）
+    // 申請一覧（一般ユーザーは自分の申請、管理者は全員の申請）
     Route::get('/stamp_correction_request/list', [ApplicationController::class, 'index']);
 });
