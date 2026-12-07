@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\ApplicationController;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\AttendanceRecordController;
+use App\Http\Controllers\ReportController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Http\Controllers\AuthenticatedSessionController;
@@ -55,6 +56,8 @@ Route::middleware(['auth', 'verified', 'general'])->group(function () {
     Route::get('/attendance', [AttendanceController::class, 'index']);
     Route::post('/attendance', [AttendanceController::class, 'store']);
     Route::get('/attendance/list', [AttendanceRecordController::class, 'index']);
+    // マイ勤怠レポート（US016）。ヘッダーの「レポート」の行き先
+    Route::get('/attendance/report', [ReportController::class, 'index']);
     // 申請一覧の「詳細」の行き先。申請した内容を閲覧だけで見せる
     Route::get('/application/{id}', [ApplicationController::class, 'show'])->whereNumber('id');
 });

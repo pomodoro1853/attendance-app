@@ -49,15 +49,18 @@ class AttendanceRecord extends Model
     protected function totalTime(): Attribute
     {
         return Attribute::make(
-            get: function () {
-                if ($this->clock_out === null) {
-                    return null;
-                }
-                $workSeconds = Carbon::parse($this->clock_in)->diffInSeconds(Carbon::parse($this->clock_out));
-
-                return $this->formatSeconds($workSeconds - $this->breakSeconds());
-            },
+            get: fn () => $this->clock_out === null ? null : $this->formatSeconds($this->workSeconds()),
         );
+    }
+
+    // 1日の労働時間（秒）。出勤〜退勤から休憩を引く。退勤前は null。勤怠一覧の合計とマイ勤怠レポート（US016）で使う
+    public function workSeconds(): ?int
+    {
+        if ($this->clock_out === null) {
+            return null;
+        }
+
+        return Carbon::parse($this->clock_in)->diffInSeconds(Carbon::parse($this->clock_out)) - $this->breakSeconds();
     }
 
     public function user()
