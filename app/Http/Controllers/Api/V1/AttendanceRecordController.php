@@ -3,12 +3,38 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\V1\IndexAttendanceRecordRequest;
 use App\Http\Resources\AttendanceRecordResource;
 use App\Models\AttendanceRecord;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 // 公開API の勤怠（US017。FN063 で Web 用とは別のコントローラーにする）
 class AttendanceRecordController extends Controller
 {
+    /**
+     * 勤怠一覧を、新しい日付から順にページに分けて返す（AP01・FN058）
+     *
+     * @param  IndexAttendanceRecordRequest  $request  絞り込み（user_id・date・month）とページ（page・per_page）。どれも任意
+     * @return AnonymousResourceCollection JSON の { "data": [...], "links": {...}, "meta": {...} } になる
+     */
+    public function index(IndexAttendanceRecordRequest $request): AnonymousResourceCollection
+    {
+        // 一覧でも、ユーザーと休憩を一緒に読む（休憩の合計を出すため。N+1 対策）
+        $attendanceRecords = AttendanceRecord::with(['user', 'breaks'])
+            // 送られた絞り込みだけを効かせる。when() は、1番目の値が空なら何もしない
+            // その人の勤怠だけ
+            ->when($request->input('user_id'), fn ($query, $userId) => $query->where('user_id', $userId))
+            // その日の勤怠だけ
+            ->when($request->input('date'), fn ($query, $date) => $query->where('date', $date))
+            // その月の勤怠だけ（'2023-06' なら、'2023-06-' で始まる日付）
+            ->when($request->input('month'), fn ($query, $month) => $query->where('date', 'like', $month.'-%'))
+            ->latest('date')
+            // 1ページの件数は、送られなければ 20
+            ->paginate($request->input('per_page', 20));
+
+        return AttendanceRecordResource::collection($attendanceRecords);
+    }
+
     /**
      * 勤怠詳細を、ユーザー・休憩・修正申請と一緒に返す（AP02・FN059）
      *

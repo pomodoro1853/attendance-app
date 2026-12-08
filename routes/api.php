@@ -16,5 +16,6 @@ use Illuminate\Support\Facades\Route;
 
 // 公開API v1（US017。FN057）。URL は /api/v1/attendance-records。読み取り系（GET）は認証なしで使える
 Route::prefix('v1')->group(function () {
+    Route::get('/attendance-records', [AttendanceRecordController::class, 'index']);
     Route::get('/attendance-records/{attendanceRecord}', [AttendanceRecordController::class, 'show']);
 });
