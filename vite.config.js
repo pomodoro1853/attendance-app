@@ -27,7 +27,7 @@ export default defineConfig({
       refresh: true,
     }),
   ],
-  // 試し: 開発中（npm run dev）は CSS が 5173 番から配られるので、/images を Laravel（80番）へ回す
+  // 開発中（npm run dev）は CSS が 5173 番から配られるので、/images を Laravel（80番）へ回す
   server: {
     proxy: { '/images': 'http://localhost' },
   },
