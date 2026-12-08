@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\IndexAttendanceRecordRequest;
+use App\Http\Requests\Api\V1\StoreAttendanceRecordRequest;
 use App\Http\Resources\AttendanceRecordResource;
 use App\Models\AttendanceRecord;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 // 公開API の勤怠（US017。FN063 で Web 用とは別のコントローラーにする）
@@ -47,5 +49,20 @@ class AttendanceRecordController extends Controller
         $attendanceRecord->load(['user', 'breaks', 'applications']);
 
         return new AttendanceRecordResource($attendanceRecord);
+    }
+
+    /**
+     * ログイン中のユーザーの勤怠を1日分登録し、201 で返す（AP03・FN060）
+     *
+     * @param  StoreAttendanceRecordRequest  $request  date・clock_in・clock_out・comment（入力チェック済み）
+     * @return JsonResponse 登録した勤怠の { "data": { ... } }。ステータスは 201
+     */
+    public function store(StoreAttendanceRecordRequest $request): JsonResponse
+    {
+        // user_id は送られた値ではなく、ログイン中のユーザーから付ける（他人の勤怠を作れないように）
+        $attendanceRecord = $request->user()->attendanceRecords()->create($request->validated());
+        $attendanceRecord->load(['user', 'breaks']);
+
+        return (new AttendanceRecordResource($attendanceRecord))->response()->setStatusCode(201);
     }
 }

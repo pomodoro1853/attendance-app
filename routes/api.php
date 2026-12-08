@@ -18,4 +18,9 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('v1')->group(function () {
     Route::get('/attendance-records', [AttendanceRecordController::class, 'index']);
     Route::get('/attendance-records/{attendanceRecord}', [AttendanceRecordController::class, 'show']);
+
+    // 書き込み系は Sanctum のトークンでログインが要る（FN066）。無いときは 401
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::post('/attendance-records', [AttendanceRecordController::class, 'store']);
+    });
 });
