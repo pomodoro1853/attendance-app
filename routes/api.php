@@ -1,6 +1,6 @@
 <?php
 
-use Illuminate\Http\Request;
+use App\Http\Controllers\Api\V1\AttendanceRecordController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
-    return $request->user();
+// 公開API v1（US017。FN057）。URL は /api/v1/attendance-records。読み取り系（GET）は認証なしで使える
+Route::prefix('v1')->group(function () {
+    Route::get('/attendance-records/{attendanceRecord}', [AttendanceRecordController::class, 'show']);
 });
