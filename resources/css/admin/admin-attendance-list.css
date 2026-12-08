@@ -60,7 +60,7 @@
 }
 
 .current-day::before {
-    background: url('/images/calender.png') no-repeat center;
+    background: url('/images/calendar.png') no-repeat center;
     background-size: contain;
     content: '';
     display: inline-block;
