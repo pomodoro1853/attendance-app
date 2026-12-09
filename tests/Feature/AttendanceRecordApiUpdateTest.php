@@ -148,7 +148,80 @@ class AttendanceRecordApiUpdateTest extends TestCase
 
         $this->putRecord($this->record->id, ['clock_in' => '18:00:00', 'clock_out' => '09:00:00'])
             ->assertUnprocessable()
+            ->assertJsonPath('errors.clock_out.0', '退勤時刻は出勤時刻より後の時刻を指定してください。')
+            // 両方送ったときは退勤の側だけで知らせ、同じ間違いを2回出さない
+            ->assertJsonMissingValidationErrors(['clock_in']);
+    }
+
+    // PATCH で退勤だけ送ると、保存済みの出勤（09:00）と比べる。それより前なら 422
+    public function test_clock_out_only_is_compared_with_saved_clock_in(): void
+    {
+        Sanctum::actingAs($this->owner);
+
+        $this->patchJson('/api/v1/attendance-records/'.$this->record->id, ['clock_out' => '08:00:00'])
+            ->assertUnprocessable()
             ->assertJsonPath('errors.clock_out.0', '退勤時刻は出勤時刻より後の時刻を指定してください。');
+
+        $this->assertDatabaseHas('attendance_records', ['id' => $this->record->id, 'clock_out' => '18:00:00']);
+    }
+
+    // PATCH で退勤だけ送り、保存済みの出勤より後なら更新できる
+    public function test_clock_out_only_after_saved_clock_in_is_allowed(): void
+    {
+        Sanctum::actingAs($this->owner);
+
+        $this->patchJson('/api/v1/attendance-records/'.$this->record->id, ['clock_out' => '20:00:00'])
+            ->assertOk();
+
+        $this->assertDatabaseHas('attendance_records', ['id' => $this->record->id, 'clock_out' => '20:00:00']);
+    }
+
+    // 出勤も一緒に送ったときは、保存済みではなく送った出勤と比べる（保存済み 09:00 より前でも通る）
+    public function test_sent_clock_in_is_used_over_saved_one(): void
+    {
+        Sanctum::actingAs($this->owner);
+
+        $this->putRecord($this->record->id, ['clock_in' => '07:00:00', 'clock_out' => '08:30:00'])
+            ->assertOk();
+
+        $this->assertDatabaseHas('attendance_records', [
+            'id' => $this->record->id,
+            'clock_in' => '07:00:00',
+            'clock_out' => '08:30:00',
+        ]);
+    }
+
+    // PATCH で出勤だけ送ると、保存済みの退勤（18:00）と比べる。それより後なら 422
+    public function test_clock_in_only_is_compared_with_saved_clock_out(): void
+    {
+        Sanctum::actingAs($this->owner);
+
+        $this->patchJson('/api/v1/attendance-records/'.$this->record->id, ['clock_in' => '19:00:00'])
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.clock_in.0', '出勤時刻は退勤時刻より前の時刻を指定してください。');
+
+        $this->assertDatabaseHas('attendance_records', ['id' => $this->record->id, 'clock_in' => '09:00:00']);
+    }
+
+    // PATCH で出勤だけ送り、保存済みの退勤より前なら更新できる
+    public function test_clock_in_only_before_saved_clock_out_is_allowed(): void
+    {
+        Sanctum::actingAs($this->owner);
+
+        $this->patchJson('/api/v1/attendance-records/'.$this->record->id, ['clock_in' => '08:00:00'])
+            ->assertOk();
+
+        $this->assertDatabaseHas('attendance_records', ['id' => $this->record->id, 'clock_in' => '08:00:00']);
+    }
+
+    // まだ退勤していない勤怠なら、出勤だけ送っても比べる相手が無いので通る
+    public function test_clock_in_only_is_allowed_when_clock_out_is_empty(): void
+    {
+        $this->record->update(['clock_out' => null]);
+        Sanctum::actingAs($this->owner);
+
+        $this->patchJson('/api/v1/attendance-records/'.$this->record->id, ['clock_in' => '19:00:00'])
+            ->assertOk();
     }
 
     // ほかの一般ユーザーの勤怠は更新できず、403 と決まった JSON が返る（ID19-3・FN067・FN068）
