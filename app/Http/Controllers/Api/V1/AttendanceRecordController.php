@@ -9,6 +9,7 @@ use App\Http\Resources\AttendanceRecordResource;
 use App\Models\AttendanceRecord;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
 
 // 公開API の勤怠（US017。FN063 で Web 用とは別のコントローラーにする）
 class AttendanceRecordController extends Controller
@@ -64,5 +65,21 @@ class AttendanceRecordController extends Controller
         $attendanceRecord->load(['user', 'breaks']);
 
         return (new AttendanceRecordResource($attendanceRecord))->response()->setStatusCode(201);
+    }
+
+    /**
+     * 勤怠を削除し、204 で返す。休憩と修正申請も DB の決まりで一緒に消える（AP05・FN062）
+     *
+     * @param  AttendanceRecord  $attendanceRecord  URL の番号から Laravel が探した勤怠
+     * @return Response 中身の無い 204
+     */
+    public function destroy(AttendanceRecord $attendanceRecord): Response
+    {
+        // 本人か管理者でなければ、ここで止まって 403 になる（AttendanceRecordPolicy の delete）
+        $this->authorize('delete', $attendanceRecord);
+
+        $attendanceRecord->delete();
+
+        return response()->noContent();
     }
 }

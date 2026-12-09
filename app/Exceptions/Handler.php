@@ -2,10 +2,12 @@
 
 namespace App\Exceptions;
 
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Throwable;
 
@@ -39,6 +41,16 @@ class Handler extends ExceptionHandler
             }
 
             // null を返すと、Laravel の普段の 404 の画面になる
+            return null;
+        });
+
+        // 公開API で、本人でも管理者でもない人が勤怠を更新・削除しようとしたときの 403（FN067・FN068）。
+        // 404 と同じく、AuthorizationException は AccessDeniedHttpException に包み直されて届く
+        $this->renderable(function (AccessDeniedHttpException $e, Request $request): ?JsonResponse {
+            if ($request->is('api/*') && $e->getPrevious() instanceof AuthorizationException) {
+                return response()->json(['error' => 'この操作を実行する権限がありません。'], 403);
+            }
+
             return null;
         });
     }
