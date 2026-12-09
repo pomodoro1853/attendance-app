@@ -22,6 +22,8 @@ Route::prefix('v1')->group(function () {
     // 書き込み系は Sanctum のトークンでログインが要る（FN066）。無いときは 401
     Route::middleware('auth:sanctum')->group(function () {
         Route::post('/attendance-records', [AttendanceRecordController::class, 'store']);
+        // 更新は PUT と PATCH のどちらでも受ける（AP04）
+        Route::match(['put', 'patch'], '/attendance-records/{attendanceRecord}', [AttendanceRecordController::class, 'update']);
         Route::delete('/attendance-records/{attendanceRecord}', [AttendanceRecordController::class, 'destroy']);
     });
 });

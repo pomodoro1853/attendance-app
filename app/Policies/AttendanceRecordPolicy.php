@@ -19,6 +19,14 @@ class AttendanceRecordPolicy
     }
 
     /**
+     * 勤怠を更新してよいか（AP04）。本人の勤怠だけ（削除と同じ決まり）
+     */
+    public function update(User $user, AttendanceRecord $attendanceRecord): bool
+    {
+        return $user->id === $attendanceRecord->user_id;
+    }
+
+    /**
      * 勤怠を削除してよいか（AP05）。本人の勤怠だけ
      */
     public function delete(User $user, AttendanceRecord $attendanceRecord): bool

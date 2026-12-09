@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\IndexAttendanceRecordRequest;
 use App\Http\Requests\Api\V1\StoreAttendanceRecordRequest;
+use App\Http\Requests\Api\V1\UpdateAttendanceRecordRequest;
 use App\Http\Resources\AttendanceRecordResource;
 use App\Models\AttendanceRecord;
 use Illuminate\Http\JsonResponse;
@@ -65,6 +66,24 @@ class AttendanceRecordController extends Controller
         $attendanceRecord->load(['user', 'breaks']);
 
         return (new AttendanceRecordResource($attendanceRecord))->response()->setStatusCode(201);
+    }
+
+    /**
+     * 勤怠を更新し、200 で返す（AP04・FN061）
+     *
+     * @param  UpdateAttendanceRecordRequest  $request  送られた項目だけ（入力チェック済み）
+     * @param  AttendanceRecord  $attendanceRecord  URL の番号から Laravel が探した勤怠
+     * @return AttendanceRecordResource 更新後の勤怠の { "data": { ... } }
+     */
+    public function update(UpdateAttendanceRecordRequest $request, AttendanceRecord $attendanceRecord): AttendanceRecordResource
+    {
+        // 本人か管理者でなければ、ここで止まって 403 になる（AttendanceRecordPolicy の update）
+        $this->authorize('update', $attendanceRecord);
+
+        $attendanceRecord->update($request->validated());
+        $attendanceRecord->load(['user', 'breaks']);
+
+        return new AttendanceRecordResource($attendanceRecord);
     }
 
     /**
