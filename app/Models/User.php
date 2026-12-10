@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
@@ -74,12 +75,14 @@ class User extends Authenticatable implements MustVerifyEmail
         );
     }
 
-    public function attendanceRecords()
+    // このユーザーが持つ勤怠の一覧（1対多）
+    public function attendanceRecords(): HasMany
     {
         return $this->hasMany(AttendanceRecord::class);
     }
 
-    public function applications()
+    // このユーザーが持つ修正申請の一覧（1対多）
+    public function applications(): HasMany
     {
         return $this->hasMany(Application::class);
     }

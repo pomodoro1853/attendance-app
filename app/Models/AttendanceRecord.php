@@ -6,6 +6,8 @@ use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class AttendanceRecord extends Model
 {
@@ -63,17 +65,20 @@ class AttendanceRecord extends Model
         return Carbon::parse($this->clock_in)->diffInSeconds(Carbon::parse($this->clock_out)) - $this->breakSeconds();
     }
 
-    public function user()
+    // この勤怠が属するユーザー（多対1）
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
-    public function breaks()
+    // この勤怠が持つ休憩の一覧（1対多）
+    public function breaks(): HasMany
     {
         return $this->hasMany(AttendanceBreak::class);
     }
 
-    public function applications()
+    // この勤怠が持つ修正申請の一覧（1対多）
+    public function applications(): HasMany
     {
         return $this->hasMany(Application::class);
     }

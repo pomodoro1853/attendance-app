@@ -5,6 +5,8 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Application extends Model
 {
@@ -45,17 +47,20 @@ class Application extends Model
         );
     }
 
-    public function user()
+    // この修正申請が属するユーザー（多対1）
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
-    public function attendanceRecord()
+    // この修正申請が属する勤怠（多対1）
+    public function attendanceRecord(): BelongsTo
     {
         return $this->belongsTo(AttendanceRecord::class);
     }
 
-    public function proposalBreaks()
+    // この修正申請が持つ申請した休憩の一覧（1対多）
+    public function proposalBreaks(): HasMany
     {
         return $this->hasMany(ProposalBreak::class);
     }
