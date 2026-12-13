@@ -33,14 +33,15 @@ class SeederTest extends TestCase
         $this->assertSame(0, User::whereNull('email_verified_at')->count());
     }
 
-    // 全員に勤怠があり、休憩の無い勤怠は無い
-    public function test_every_user_has_attendance_with_breaks(): void
+    // 一般ユーザーには勤怠があり、休憩の無い勤怠は無い。管理者は打刻しないので勤怠が無い
+    public function test_only_general_users_have_attendance_with_breaks(): void
     {
         $this->seed();
 
-        foreach (User::all() as $user) {
+        foreach (User::where('admin_status', false)->get() as $user) {
             $this->assertGreaterThan(0, $user->attendanceRecords()->count(), $user->email);
         }
+        $this->assertSame(0, User::where('email', 'user3@example.com')->first()->attendanceRecords()->count());
         $this->assertSame(0, AttendanceRecord::doesntHave('breaks')->count());
     }
 

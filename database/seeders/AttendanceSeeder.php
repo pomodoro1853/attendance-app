@@ -7,7 +7,8 @@ use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 
-// 開発プロセス.md「ダミーデータ」の勤怠と休憩。全員の全レコードに 12:00〜13:00 の休憩を付ける
+// 開発プロセス.md「ダミーデータ」の勤怠と休憩。全レコードに 12:00〜13:00 の休憩を付ける。
+// 管理者（user3）は打刻しないので、勤怠を作らない
 class AttendanceSeeder extends Seeder
 {
     // user1 の当月 17 日の内訳。[出勤, 退勤, 日数]
@@ -23,9 +24,8 @@ class AttendanceSeeder extends Seeder
     {
         $this->seedUser1(User::where('email', 'user1@example.com')->first());
 
-        // user2・user3 は「実運用に近い」データ。5 か月前の 1 日から昨日までの平日に、少しずつ違う時刻で出勤する
-        $this->seedRealistic(User::where('email', 'user2@example.com')->first(), 0);
-        $this->seedRealistic(User::where('email', 'user3@example.com')->first(), 3);
+        // user2 は「実運用に近い」データ。5 か月前の 1 日から昨日までの平日に、少しずつ違う時刻で出勤する
+        $this->seedRealistic(User::where('email', 'user2@example.com')->first());
     }
 
     // user1: 過去 5 か月は各月の平日から月全体に散らして 15 日を 9:00〜18:00、当月は最初の平日 17 日を内訳どおりに作る
@@ -47,12 +47,12 @@ class AttendanceSeeder extends Seeder
     }
 
     // 平日だけを、出勤・退勤の時刻を少しずつ変えて作る。10 日に 1 日は休み（有給など）
-    private function seedRealistic(User $user, int $offset): void
+    private function seedRealistic(User $user): void
     {
         $clockIns = ['08:55', '09:00', '08:50', '09:05', '09:00'];
         $clockOuts = ['18:00', '18:15', '18:30', '18:00', '19:00'];
         $date = today()->startOfMonth()->subMonthsNoOverflow(5);
-        $count = $offset;
+        $count = 0;
 
         while ($date->lt(today())) {
             if ($date->isWeekday()) {
