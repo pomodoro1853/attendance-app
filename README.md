@@ -1,66 +1,274 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# アプリケーション名
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+coachtech 勤怠管理アプリ
 
-## About Laravel
+## 概要
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+ある企業が開発した独自の勤怠管理アプリ、ユーザーの勤怠と管理を目的とし、機能や画面が複雑で使いづらさを抑えたアプリケーションの実装
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## ER図
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+![ER図](勤怠アプリのER図.jpg)
 
-## Learning Laravel
+## 環境構築手順
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+### 1. リポジトリを clone して動かす
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+```bash
+# アプリを取得して、フォルダに入る
+git clone https://github.com/pomodoro1853/attendance-app.git
+cd attendance-app
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+# PHP のパッケージを入れる
+docker run --rm \
+  -u "$(id -u):$(id -g)" \
+  -v "$(pwd):/var/www/html" \
+  -w /var/www/html \
+  laravelsail/php82-composer:latest \
+  composer install
 
-## Laravel Sponsors
+# 設定ファイルを作る（DB・メールの値は設定済み）
+cp .env.example .env
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+# 起動し、MySQL の準備が終わるまで待つ
+./vendor/bin/sail up -d --wait
 
-### Premium Partners
+# 暗号の鍵を作り、テーブルとダミーデータを作る
+./vendor/bin/sail artisan key:generate
+./vendor/bin/sail artisan migrate --seed
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+# 画面の CSS を作る
+./vendor/bin/sail npm install
+./vendor/bin/sail npm run build
+```
 
-## Contributing
+※ Apple Silicon（M1/M2/M3/M4 等）の場合は、`sail up` の前に、compose.yaml の mysql に `platform: 'linux/amd64'` を追記してください。
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### 2.（参考）プロジェクトを新規作成したときの手順
 
-## Code of Conduct
+※clone して動かす場合、下記の手順は不要です。
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+1. Laravel 10 プロジェクトを新規作成
+   （最新版を避けるためバージョンを明示）
 
-## Security Vulnerabilities
+以下のDockerコマンドを実行して、Laravel 10.xを明示的に指定してプロジェクトを作成します。
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```
+docker run --rm \
+ -u ""$(id -u):$(id -g)"" \
+ -v ""$(pwd):/var/www/html"" -w /var/www/html \
+ -e COMPOSER_CACHE_DIR=/tmp/composer_cache \
+ laravelsail/php82-composer:latest \
+ composer create-project laravel/laravel:^10.0 attendance-app
+cd attendance-app
+```
 
-## License
+2. Laravel Sail を導入（mysql, mailpit）
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```
+docker run --rm -u ""$(id -u):$(id -g)"" -v ""$(pwd):/var/www/html"" -w /var/www/html \
+ laravelsail/php82-composer:latest \
+ php artisan sail:install --with=mysql,mailpit
+```
+
+※ Apple Silicon(M1/M2/M3/M4等)の場合は compose.yaml の mysql に「platform: 'linux/amd64'」を追記。
+
+3. phpMyAdmin を compose.yaml に追記
+   （mysql の下に追加）
+
+compose.yaml を開き、mysql サービスの後に以下の設定を追加してください。
+
+```
+phpmyadmin:
+image: 'phpmyadmin:latest'
+ports: - '${FORWARD_PHPMYADMIN_PORT:-8080}:80'
+  environment:
+    PMA_HOST: mysql
+    PMA_USER: '${DB_USERNAME}'
+PMA_PASSWORD: '${DB_PASSWORD}'
+networks: - sail
+depends_on: - mysql
+```
+
+4. .env を編集（DB / メール）
+
+.env ファイルを開き、データベース接続情報が以下と一致していることを確認します。
+
+```
+DB_CONNECTION=mysql
+DB_HOST=mysql
+DB_PORT=3306
+DB_DATABASE=laravel
+DB_USERNAME=sail
+DB_PASSWORD=password
+```
+
+```
+MAIL_MAILER=smtp
+MAIL_HOST=mailpit
+MAIL_PORT=1025
+```
+
+5. 提供Bladeの移入（以下の「提供Bladeについて」を参照）
+
+`git clone -b basic https://github.com/coachtech-prepared-file/Preparedblade-mockcase-Attendance.git`
+
+→ クローンした resources/ を、自分のプロジェクトの resources/ に上書きコピー
+
+（応用機能の着手時に advanced ブランチの resources/ を再移入）
+
+    ↓
+    ↓ 詳細
+    ↓
+
+ブランチ構成
+| **ブランチ** | **用途** | **移入タイミング** |
+| --- | --- | --- |
+| `basic` | 基本機能用テンプレート | 基本機能の実装開始時 |
+| `advanced` | 応用機能用テンプレート | 基本機能完了後、応用機能の着手時 |
+
+basic → advanced での主な変更点
+追加: resources/views/reports/index.blade.php（マイ勤怠レポート画面）
+追加: resources/css/reports/index.css（マイ勤怠レポート画面のスタイル）
+
+使い方
+Step 1: 基本機能の実装開始時（basic ブランチ）
+
+1. リポジトリをクローン
+   ターミナルで、自分のLaravelプロジェクトとは 別の場所 に以下を実行します。
+
+```
+git clone -b basic https://github.com/coachtech-prepared-file/Preparedblade-mockcase-Attendance.git
+```
+
+2. Finder（またはエクスプローラー）でフォルダを開く
+
+```
+open Preparedblade-mockcase-Attendance   # macOS の場合
+```
+
+※Windows の場合はエクスプローラーでクローン先のフォルダを開いてください。
+
+3. resources/ と public/images/ を自分のプロジェクトに移入
+   クローンしたフォルダ内の resources/ を、自分のLaravelプロジェクトの resources/ に 上書き でコピー（またはドラッグ＆ドロップ）してください。
+
+続けて、クローンしたフォルダ内の public/images/ を、自分のLaravelプロジェクトの public/ に 上書き でコピーしてください。ヘッダーのロゴ（logo.svg）と、勤怠一覧画面で使用するアイコン（arrow.png / calender.png）が含まれます。
+
+4. クローンしたフォルダの削除
+   移入が完了したら、クローンした Preparedblade-mockcase-Attendance フォルダは不要です。 Finder（またはエクスプローラー）上でゴミ箱に移動してください。
+
+Step 2: 応用機能の着手時（advanced ブランチ）
+基本機能の実装が完了し応用機能に着手する際に、advanced ブランチ から resources/ を再取得します。 手順は Step 1 と同様ですが、クローン時のブランチを advanced に変更してください。
+
+補足
+本テンプレートの CSS は手書きCSS（Tailwind は使用していません）で、resources/css/ 配下に配置され Vite でビルドされます。
+
+6. フロントエンド（Vite）
+
+```
+// vite.config.js を以下の内容に置き換える（提供CSSを個別に入力指定する）
+
+import { defineConfig } from 'vite';
+import laravel from 'laravel-vite-plugin';
+
+export default defineConfig({
+plugins: [
+laravel({
+input: [
+'resources/js/app.js',
+'resources/css/sanitize.css',
+'resources/css/common.css',
+'resources/css/auth/verify-email.css',
+'resources/css/user/register.css',
+'resources/css/user/user-login.css',
+'resources/css/user/attendance-register.css',
+'resources/css/user/user-attendance-list.css',
+'resources/css/user/user-detail.css',
+'resources/css/user/user-application-list.css',
+'resources/css/admin/admin-login.css',
+'resources/css/admin/admin-attendance-list.css',
+'resources/css/admin/admin-detail.css',
+'resources/css/admin/admin-application-list.css',
+'resources/css/admin/admin-application-detail.css',
+'resources/css/admin/staff-list.css',
+'resources/css/admin/staff-attendance-list.css',
+'resources/css/reports/index.css', // ※ 応用（マイ勤怠レポート）用。基本のみの場合はこの行を除いてよい。
+],
+refresh: true,
+}),
+],
+});
+```
+
+7. アプリ起動 & 初期化
+
+```
+./vendor/bin/sail up -d
+```
+
+```
+./vendor/bin/sail artisan key:generate
+```
+
+```
+./vendor/bin/sail artisan migrate --seed
+```
+
+```
+./vendor/bin/sail npm install
+```
+
+```
+./vendor/bin/sail npm run dev
+```
+
+```
+（エイリアス推奨: alias sail='[ -f sail ] && bash sail || bash vendor/bin/sail'）
+```
+
+■ 指定技術スタック外のパッケージは追加しないこと（laravel-lang/\* 等）。
+日本語化は lang/ へメッセージファイルを手動配置して対応する（サプライチェーン攻撃対策）
+
+8. アクセス
+
+- アプリ: `http://localhost`
+- phpMyAdmin: `http://localhost:8080`
+- Mailpit: `http://localhost:8025`
+
+## ログイン情報
+
+| 名前      | 権限         | メールアドレス      | パスワード | ログイン画面                   |
+| --------- | ------------ | ------------------- | ---------- | ------------------------------ |
+| ユーザー1 | 一般ユーザー | `user1@example.com` | `password` | `http://localhost/login`       |
+| ユーザー2 | 一般ユーザー | `user2@example.com` | `password` | `http://localhost/login`       |
+| ユーザー3 | 管理者       | `user3@example.com` | `password` | `http://localhost/admin/login` |
+
+※ 3人ともメール認証済みです。管理者は打刻をしないため、管理者の勤怠のダミーデータはありません。
+
+## テスト
+
+```bash
+./vendor/bin/sail artisan test
+```
+
+## 使用技術
+
+- 開発言語：PHP 8.2
+- フレームワーク：Laravel 10.x
+- データベース：MySQL 8.4
+- 開発環境：Docker / Laravel Sail
+- バージョン管理：Git / GitHub
+- フロントエンド：Vite
+
+## URL
+
+- 環境開発： `http://localhost`
+- phpMyAdmin： `http://localhost:8080`
+- 一般ユーザー登録画面： `http://localhost/register`
+- 一般ユーザーログイン画面： `http://localhost/login`
+- 管理者ログイン画面： `http://localhost/admin/login`
+- Mailpit（認証メールの確認）： `http://localhost:8025`
+
+## 作成者
+
+村上　智大
