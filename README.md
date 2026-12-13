@@ -14,31 +14,56 @@ coachtech 勤怠管理アプリ
 
 ### 1. リポジトリを clone して動かす
 
-```bash
-# アプリを取得して、フォルダに入る
-git clone https://github.com/pomodoro1853/attendance-app.git
-cd attendance-app
+- アプリを取得して、フォルダに入る
 
-# PHP のパッケージを入れる
+```
+git clone https://github.com/pomodoro1853/attendance-app.git
+```
+
+```
+cd attendance-app
+```
+
+- PHP のパッケージを入れる
+
+```
 docker run --rm \
   -u "$(id -u):$(id -g)" \
   -v "$(pwd):/var/www/html" \
   -w /var/www/html \
   laravelsail/php82-composer:latest \
   composer install
+```
 
-# 設定ファイルを作る（DB・メールの値は設定済み）
+- 設定ファイルを作る（DB・メールの値は設定済み）
+
+```
 cp .env.example .env
+```
 
-# 起動し、MySQL の準備が終わるまで待つ
+- 起動し、MySQL の準備が終わるまで待つ
+
+```
 ./vendor/bin/sail up -d --wait
+```
 
-# 暗号の鍵を作り、テーブルとダミーデータを作る
+- 暗号の鍵を作り、テーブルとダミーデータを作る
+
+```
 ./vendor/bin/sail artisan key:generate
-./vendor/bin/sail artisan migrate --seed
+```
 
-# 画面の CSS を作る
+```
+./vendor/bin/sail artisan migrate --seed
+```
+
+- 画面の CSS を作る
+
+```
 ./vendor/bin/sail npm install
+```
+
+```
 ./vendor/bin/sail npm run build
 ```
 
