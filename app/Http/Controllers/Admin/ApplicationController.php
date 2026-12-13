@@ -27,6 +27,12 @@ class ApplicationController extends Controller
     public function approve(int $id): RedirectResponse
     {
         $application = Application::with(['attendanceRecord', 'proposalBreaks'])->findOrFail($id);
+
+        // 承認済みなら何もしない。もう一度反映すると、承認の後に直した勤怠が申請の内容に戻ってしまう
+        if ($application->approval_status === '承認済み') {
+            return redirect('/stamp_correction_request/approve/'.$id);
+        }
+
         $record = $application->attendanceRecord;
 
         // 勤怠・休憩・申請の状態は、全部そろって変える。途中で失敗したら、どれも元のまま

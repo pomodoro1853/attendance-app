@@ -147,4 +147,26 @@ class AdminApplicationApproveTest extends TestCase
 
         $this->assertSame('承認待ち', $this->taroApplication->fresh()->approval_status);
     }
+
+    // 承認済みの申請にもう一度承認が送られても、承認の後に直した勤怠と休憩は変わらない
+    public function test_approving_approved_application_again_does_not_change_attendance(): void
+    {
+        $this->approve($this->taroApplication);
+        $record = $this->taroApplication->attendanceRecord;
+        $record->update(['clock_in' => '10:00:00', 'comment' => '承認後の直し']);
+        $record->breaks()->update(['break_in' => '13:00:00', 'break_out' => '13:30:00']);
+
+        $this->approve($this->taroApplication)
+            ->assertRedirect('/stamp_correction_request/approve/'.$this->taroApplication->id);
+
+        $this->assertDatabaseHas('attendance_records', [
+            'id' => $record->id,
+            'clock_in' => '10:00:00',
+            'comment' => '承認後の直し',
+        ]);
+        $this->assertSame(
+            [['break_in' => '13:00:00', 'break_out' => '13:30:00']],
+            $record->breaks()->get(['break_in', 'break_out'])->toArray()
+        );
+    }
 }
