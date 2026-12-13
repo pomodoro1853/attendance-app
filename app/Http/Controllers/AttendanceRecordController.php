@@ -72,6 +72,11 @@ class AttendanceRecordController extends Controller
 
         abort_if($record->user_id !== $request->user()->id, 403);
 
+        // 承認待ちの申請があるときは、画面を通さず直接送られても、2件目の申請を作らない（FN027）
+        if ($record->applications()->where('approval_status', Application::STATUS_PENDING)->exists()) {
+            return redirect('/attendance/'.$id);
+        }
+
         // 申請と申請の休憩は、両方そろって保存する。途中で失敗したら、どちらも保存しない
         DB::transaction(function () use ($request, $record) {
             $application = new Application([

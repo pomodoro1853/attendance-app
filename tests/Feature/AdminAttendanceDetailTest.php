@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Application;
 use App\Models\AttendanceRecord;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -114,6 +115,17 @@ class AdminAttendanceDetailTest extends TestCase
         ]);
         $this->assertDatabaseCount('breaks', 1);
         $this->assertDatabaseCount('applications', 0);
+    }
+
+    // 承認待ちの申請があっても、管理者は勤怠を直せる。申請は承認待ちのまま残る
+    public function test_admin_can_update_record_while_request_is_pending(): void
+    {
+        $application = Application::factory()->for($this->record, 'attendanceRecord')->create();
+
+        $this->correct();
+
+        $this->assertDatabaseHas('attendance_records', ['id' => $this->record->id, 'clock_in' => '09:30:00']);
+        $this->assertSame('承認待ち', $application->fresh()->approval_status);
     }
 
     // 休憩の欄を2つ埋めると、休憩が2件になる（末尾の空欄から休憩を足せる）

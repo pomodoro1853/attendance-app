@@ -10,8 +10,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
-// US008 修正申請（FN027〜FN030。テストケース一覧 ID11 のうち、一般ユーザーの画面だけで確かめられるもの）
-// 「管理者の承認画面・申請一覧に出る」「自分の申請一覧に出る」は、US009・US014・US015 を作るときに足す
+// US008 修正申請（FN027〜FN030。テストケース一覧 ID11）
 class AttendanceCorrectionTest extends TestCase
 {
     use RefreshDatabase;
@@ -123,6 +122,24 @@ class AttendanceCorrectionTest extends TestCase
         $this->assertDatabaseHas('proposal_breaks', ['break_in' => '12:00:00', 'break_out' => '13:00:00']);
     }
 
+    // 一般ユーザーが出した申請が、管理者の申請一覧と承認画面に出る（ID11・FN030）
+    public function test_correction_request_is_shown_to_admin(): void
+    {
+        $admin = User::factory()->create();
+        $admin->admin_status = true;
+        $admin->save();
+
+        $this->correct(['new_clock_in' => '09:30']);
+        $application = Application::first();
+
+        $this->actingAs($admin)->get('/stamp_correction_request/list')
+            ->assertOk()
+            ->assertSeeInOrder(['id="content1"', $this->user->name, '電車遅延のため', 'id="content2"'], false);
+        $this->actingAs($admin)->get('/stamp_correction_request/approve/'.$application->id)
+            ->assertOk()
+            ->assertSeeInOrder([$this->user->name, '09:30', '18:00', '電車遅延のため']);
+    }
+
     // 申請したあとは、詳細画面が閲覧だけになり「承認待ちのため修正できません」が出る（FN027。文言は提供ビューのまま）
     public function test_detail_is_readonly_while_pending(): void
     {
@@ -131,6 +148,38 @@ class AttendanceCorrectionTest extends TestCase
         $this->actingAs($this->user)->get('/attendance/'.$this->record->id)
             ->assertSee('承認待ちのため修正できません')
             ->assertDontSee('form__button--submit', false);
+    }
+
+    // 承認待ちの申請があるときは、画面を通さず直接送られても、2件目の申請を作らず詳細画面へ戻す（FN027）
+    public function test_second_request_is_not_created_while_pending(): void
+    {
+        $this->correct();
+
+        $this->correct(['comment' => '2回目の申請'])->assertRedirect('/attendance/'.$this->record->id);
+
+        $this->assertDatabaseCount('applications', 1);
+        $this->assertDatabaseMissing('applications', ['comment' => '2回目の申請']);
+    }
+
+    // 前の申請が承認済みなら、同じ勤怠にもう一度申請できる
+    public function test_new_request_can_be_created_after_approval(): void
+    {
+        Application::factory()->approved()->for($this->record, 'attendanceRecord')->create();
+
+        $this->correct();
+
+        $this->assertDatabaseCount('applications', 2);
+    }
+
+    // ほかの勤怠が承認待ちでも、この勤怠には申請できる
+    public function test_pending_request_of_another_record_does_not_block(): void
+    {
+        $another = AttendanceRecord::factory()->for($this->user)->create(['date' => '2023-05-31']);
+        Application::factory()->for($another, 'attendanceRecord')->create();
+
+        $this->correct();
+
+        $this->assertDatabaseHas('applications', ['attendance_record_id' => $this->record->id]);
     }
 
     // 他の人の勤怠には申請できない（403）。入力チェックはコントローラーより先に動くので、正しい値を送って 403 まで届かせる
