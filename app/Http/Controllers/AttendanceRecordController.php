@@ -17,7 +17,13 @@ class AttendanceRecordController extends Controller
 {
     use BuildsMonthlyAttendance;
 
-    // 勤怠詳細を出す（FN026・FN037）。無い id は 404。一般ユーザーが他の人の勤怠を開くと 403
+    /**
+     * 勤怠詳細を表示する（FN026・FN037）。無い番号は 404、一般ユーザーが他の人の勤怠を開くと 403
+     *
+     * @param  Request  $request  ログイン中のユーザーを取り出すために使う
+     * @param  int  $id  勤怠の番号
+     * @return View 一般ユーザー用か管理者用の勤怠詳細画面
+     */
     public function show(Request $request, int $id): View
     {
         $record = AttendanceRecord::with('breaks')->findOrFail($id);
@@ -41,7 +47,12 @@ class AttendanceRecordController extends Controller
         ]);
     }
 
-    // 詳細画面の入力欄に入れる値。一般と管理者のビューで同じ形を使う
+    /**
+     * 詳細画面の入力欄に入れる値を作る。一般ユーザーと管理者のビューで同じ形を使う
+     *
+     * @param  AttendanceRecord  $record  表示する勤怠
+     * @return array<string, mixed> 年・日付・出勤・退勤・休憩・備考
+     */
     private function detailData(AttendanceRecord $record): array
     {
         $date = Carbon::parse($record->date);
@@ -58,8 +69,13 @@ class AttendanceRecordController extends Controller
         ];
     }
 
-    // 「修正」を受ける。一般ユーザーは修正申請を作り（FN030）、管理者は勤怠を直接直す（FN040）。
-    // 入力チェックは AttendanceCorrectionRequest が先に済ませている
+    /**
+     * 「修正」を受ける。一般ユーザーは修正申請を作り（FN030）、管理者は勤怠を直接直す（FN040）
+     *
+     * @param  AttendanceCorrectionRequest  $request  入力チェック済みの、修正したい内容
+     * @param  int  $id  勤怠の番号
+     * @return RedirectResponse 勤怠詳細画面へ戻る
+     */
     public function update(AttendanceCorrectionRequest $request, int $id): RedirectResponse
     {
         $record = AttendanceRecord::findOrFail($id);
@@ -106,7 +122,12 @@ class AttendanceRecordController extends Controller
         return redirect('/attendance/'.$id);
     }
 
-    // 管理者の直接修正（FN040）。勤怠の時刻・備考を書き換え、休憩は入力された内容に置き換える
+    /**
+     * 管理者の直接修正（FN040）。勤怠の時刻・備考を書き換え、休憩は入力された内容に置き換える
+     *
+     * @param  AttendanceCorrectionRequest  $request  入力チェック済みの、修正したい内容
+     * @param  AttendanceRecord  $record  直す勤怠
+     */
     private function updateDirectly(AttendanceCorrectionRequest $request, AttendanceRecord $record): void
     {
         // 勤怠と休憩は、両方そろって直す。途中で失敗したら、どちらも元のまま
@@ -134,7 +155,12 @@ class AttendanceRecordController extends Controller
         });
     }
 
-    // 休憩を、ビューの入力欄に入れる形（['break_in' => '12:00', 'break_out' => '13:00'] の並び）にする
+    /**
+     * 休憩を、ビューの入力欄に入れる形にそろえる
+     *
+     * @param  AttendanceRecord  $record  休憩を取り出す勤怠
+     * @return array<int, array{break_in: string, break_out: string}> H:i の文字。休憩中の休憩の終わりは空
+     */
     private function formatBreaks(AttendanceRecord $record): array
     {
         $breaks = [];
@@ -149,7 +175,12 @@ class AttendanceRecordController extends Controller
         return $breaks;
     }
 
-    // 表示する月の自分の勤怠を、1日1行で出す（FN023・FN024）
+    /**
+     * 表示する月の自分の勤怠を、1日1行で出す（FN023・FN024）
+     *
+     * @param  Request  $request  date に表示する月（2023-06 の形）が入る。無ければ今月
+     * @return View 一般ユーザーの勤怠一覧画面
+     */
     public function index(Request $request): View
     {
         return view('user.user-attendance-list', $this->monthlyAttendance($request->user(), $request->query('date')));

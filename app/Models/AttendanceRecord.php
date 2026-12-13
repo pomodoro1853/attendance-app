@@ -20,6 +20,11 @@ class AttendanceRecord extends Model
         'comment',
     ];
 
+    /**
+     * 休憩の合計時間（total_break_time）
+     *
+     * @return Attribute<string, never> 01:00 の形。休憩が無ければ 00:00
+     */
     protected function totalBreakTime(): Attribute
     {
         return Attribute::make(
@@ -27,6 +32,9 @@ class AttendanceRecord extends Model
         );
     }
 
+    /**
+     * 休憩の合計を秒で返す。終わっていない休憩は数えない
+     */
     private function breakSeconds(): int
     {
         $seconds = 0;
@@ -41,6 +49,12 @@ class AttendanceRecord extends Model
         return $seconds;
     }
 
+    /**
+     * 秒を、時:分の文字に直す
+     *
+     * @param  int  $seconds  直す秒数
+     * @return string 08:00 の形。1分に満たない秒は切り捨てる
+     */
     private function formatSeconds(int $seconds): string
     {
         $minutes = intdiv($seconds, 60);
@@ -48,6 +62,11 @@ class AttendanceRecord extends Model
         return sprintf('%02d:%02d', intdiv($minutes, 60), $minutes % 60);
     }
 
+    /**
+     * 1日の労働時間（total_time）
+     *
+     * @return Attribute<string|null, never> 08:00 の形。退勤前は null
+     */
     protected function totalTime(): Attribute
     {
         return Attribute::make(
@@ -55,7 +74,11 @@ class AttendanceRecord extends Model
         );
     }
 
-    // 1日の労働時間（秒）。出勤〜退勤から休憩を引く。退勤前は null。勤怠一覧の合計とマイ勤怠レポート（US016）で使う
+    /**
+     * 1日の労働時間を秒で返す。出勤から退勤までの時間から休憩を引く
+     *
+     * @return int|null 退勤前は null
+     */
     public function workSeconds(): ?int
     {
         if ($this->clock_out === null) {

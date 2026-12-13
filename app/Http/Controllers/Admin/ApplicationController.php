@@ -11,7 +11,12 @@ use Illuminate\View\View;
 // 修正申請の承認画面と承認（US015。管理者だけ）
 class ApplicationController extends Controller
 {
-    // 選んだ申請の中身を、承認画面に出す（FN050）
+    /**
+     * 選んだ申請の中身を、承認画面に出す（FN050）。無い番号は 404
+     *
+     * @param  int  $id  申請の番号
+     * @return View 修正申請承認画面
+     */
     public function show(int $id): View
     {
         // ビューが申請した人の名前と休憩を使うので、一緒に読む。無い番号なら 404
@@ -23,7 +28,12 @@ class ApplicationController extends Controller
         ]);
     }
 
-    // 「承認」を受ける（FN051）。申請の内容で勤怠を書き換え、申請を承認済みにする
+    /**
+     * 申請を承認する（FN051）。申請の内容で勤怠を書き換え、申請を承認済みにする
+     *
+     * @param  int  $id  申請の番号
+     * @return RedirectResponse 承認画面へ戻る。ボタンの代わりに「承認済み」が出る
+     */
     public function approve(int $id): RedirectResponse
     {
         $application = Application::with(['attendanceRecord', 'proposalBreaks'])->findOrFail($id);

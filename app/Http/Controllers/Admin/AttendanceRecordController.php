@@ -12,7 +12,12 @@ use Illuminate\View\View;
 // 管理者の勤怠一覧（US010。その日の全員の勤怠）
 class AttendanceRecordController extends Controller
 {
-    // 日次の勤怠一覧を表示する（FN034・FN035）
+    /**
+     * 選んだ日の、全員の勤怠一覧を表示する（FN034・FN035）
+     *
+     * @param  Request  $request  date に表示する日（2023-06-01 の形）が入る。無ければ今日
+     * @return View 管理者の勤怠一覧画面
+     */
     public function index(Request $request): View
     {
         $date = $this->targetDay($request->query('date'));
@@ -28,7 +33,12 @@ class AttendanceRecordController extends Controller
         ]);
     }
 
-    // ?date=2023-06-01 の形なら、その日。無い・形が違うときは今日（一般ユーザーの月次一覧と同じ考え方）
+    /**
+     * 表示する日を決める。形が違っても 500 にせず、今日にする
+     *
+     * @param  ?string  $date  2023-06-01 の形の文字
+     * @return Carbon 表示する日
+     */
     private function targetDay(?string $date): Carbon
     {
         if ($date !== null && preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) === 1) {

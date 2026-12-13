@@ -28,6 +28,11 @@ class Application extends Model
         'new_date' => 'date',
     ];
 
+    /**
+     * 承認の状態（approval_status）。DB の番号を画面に出す文字に直す
+     *
+     * @return Attribute<string, never> 承認待ち・承認済み・不明のどれか
+     */
     protected function approvalStatus(): Attribute
     {
         return Attribute::make(
@@ -38,6 +43,11 @@ class Application extends Model
         );
     }
 
+    /**
+     * 申請した日（application_date）
+     *
+     * @return Attribute<string, never> 2023/06/01 の形
+     */
     protected function applicationDate(): Attribute
     {
         return Attribute::make(

@@ -53,6 +53,11 @@ class User extends Authenticatable implements MustVerifyEmail
         'admin_status' => 'boolean',
     ];
 
+    /**
+     * 今日の勤怠の状態（attendance_status。FN019）
+     *
+     * @return Attribute<string, never> 勤務外・出勤中・休憩中・退勤済のどれか
+     */
     protected function attendanceStatus(): Attribute
     {
         return Attribute::make(

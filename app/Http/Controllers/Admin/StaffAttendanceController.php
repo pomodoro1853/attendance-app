@@ -15,7 +15,13 @@ class StaffAttendanceController extends Controller
 {
     use BuildsMonthlyAttendance;
 
-    // 選んだスタッフの、表示する月の勤怠を出す（FN043・FN044）。無い id は 404
+    /**
+     * 選んだスタッフの、表示する月の勤怠を出す（FN043・FN044）。無い番号は 404
+     *
+     * @param  Request  $request  date に表示する月（2023-06 の形）が入る。無ければ今月
+     * @param  int  $id  スタッフの番号
+     * @return View スタッフ別勤怠一覧画面
+     */
     public function index(Request $request, int $id): View
     {
         $user = User::findOrFail($id);
@@ -23,7 +29,12 @@ class StaffAttendanceController extends Controller
         return view('admin.staff-attendance-list', $this->monthlyAttendance($user, $request->query('date')) + ['user' => $user]);
     }
 
-    // 「CSV出力」を受ける（FN045）。選んだスタッフの、画面で開いていた月の勤怠を、画面の一覧と同じ列でダウンロードさせる
+    /**
+     * 選んだスタッフの1か月分の勤怠を、画面の一覧と同じ列の CSV で出す（FN045）。無い番号は 404
+     *
+     * @param  Request  $request  user_id にスタッフの番号、year_month に月（2023-06 の形）が入る
+     * @return StreamedResponse ダウンロードされる CSV
+     */
     public function export(Request $request): StreamedResponse
     {
         // フォームの隠し欄（user_id・year_month）から、誰のどの月かを受け取る。無い id は 404

@@ -11,7 +11,12 @@ use Illuminate\View\View;
 // 出勤登録画面（US006）
 class AttendanceController extends Controller
 {
-    // 今の日時と、勤怠の状態を表示する（FN018・FN019）
+    /**
+     * 今の日時と、勤怠の状態を表示する（FN018・FN019）
+     *
+     * @param  Request  $request  ログイン中のユーザーを取り出すために使う
+     * @return View 出勤登録画面
+     */
     public function index(Request $request): View
     {
         $now = now();
@@ -23,7 +28,12 @@ class AttendanceController extends Controller
         ]);
     }
 
-    // 押されたボタン（action）に応じて打刻する（FN020〜FN022）。今の状態で押せないボタンなら、何もしない
+    /**
+     * 押されたボタンに応じて打刻する（FN020〜FN022）。今の状態で押せないボタンなら、何もしない
+     *
+     * @param  Request  $request  action に clock_in・clock_out・break_in・break_out のどれかが入る
+     * @return RedirectResponse 出勤登録画面へ戻る
+     */
     public function store(Request $request): RedirectResponse
     {
         $user = $request->user();
@@ -50,7 +60,12 @@ class AttendanceController extends Controller
         return redirect('/attendance');
     }
 
-    // 出勤: 今日の勤怠を新しく作る。user_id は $fillable に入れていないので、直接入れてから保存する
+    /**
+     * 今日の勤怠を新しく作る
+     *
+     * @param  User  $user  出勤する人
+     * @param  string  $time  出勤の時刻（H:i:s）
+     */
     private function clockIn(User $user, string $time): void
     {
         $record = new AttendanceRecord([
