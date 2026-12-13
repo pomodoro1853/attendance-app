@@ -116,7 +116,7 @@ class AttendanceRecordApiIndexTest extends TestCase
     {
         $this->getJson('/api/v1/attendance-records?per_page=101')
             ->assertUnprocessable()
-            ->assertJsonValidationErrors(['per_page' => '1ページの件数は1〜100の数字で指定してください']);
+            ->assertJsonValidationErrors(['per_page' => '1ページの件数は1〜100の数字で指定してください。']);
     }
 
     // month が YYYY-MM の形でないと 422 と日本語のエラーが返る（FN065）
@@ -124,6 +124,6 @@ class AttendanceRecordApiIndexTest extends TestCase
     {
         $this->getJson('/api/v1/attendance-records?month=2023/06')
             ->assertUnprocessable()
-            ->assertJsonValidationErrors(['month' => '年月はYYYY-MMの形式で指定してください']);
+            ->assertJsonValidationErrors(['month' => '年月はYYYY-MMの形式で指定してください。']);
     }
 }

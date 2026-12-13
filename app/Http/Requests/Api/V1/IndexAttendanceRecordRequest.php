@@ -36,14 +36,14 @@ class IndexAttendanceRecordRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'user_id.integer' => 'ユーザーIDは数字で指定してください',
-            'date.date_format' => '日付はYYYY-MM-DDの形式で指定してください',
-            'month.date_format' => '年月はYYYY-MMの形式で指定してください',
-            'page.integer' => 'ページ番号は1以上の数字で指定してください',
-            'page.min' => 'ページ番号は1以上の数字で指定してください',
-            'per_page.integer' => '1ページの件数は1〜100の数字で指定してください',
-            'per_page.min' => '1ページの件数は1〜100の数字で指定してください',
-            'per_page.max' => '1ページの件数は1〜100の数字で指定してください',
+            'user_id.integer' => 'ユーザーIDは数字で指定してください。',
+            'date.date_format' => '日付はYYYY-MM-DDの形式で指定してください。',
+            'month.date_format' => '年月はYYYY-MMの形式で指定してください。',
+            'page.integer' => 'ページ番号は1以上の数字で指定してください。',
+            'page.min' => 'ページ番号は1以上の数字で指定してください。',
+            'per_page.integer' => '1ページの件数は1〜100の数字で指定してください。',
+            'per_page.min' => '1ページの件数は1〜100の数字で指定してください。',
+            'per_page.max' => '1ページの件数は1〜100の数字で指定してください。',
         ];
     }
 }
