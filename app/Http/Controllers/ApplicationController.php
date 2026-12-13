@@ -10,7 +10,12 @@ use Illuminate\View\View;
 // 申請一覧と申請の詳細（US009・US014。一般ユーザーは自分の申請、管理者は全員の申請を見る）
 class ApplicationController extends Controller
 {
-    // 申請一覧を表示する（FN031・FN032）。承認待ちと承認済みのタブ分けは、ビューが approval_status の文字で行う
+    /**
+     * 申請一覧を表示する。一般ユーザーには自分の申請、管理者には全員の申請を出す（FN031・FN032・FN047・FN048）
+     *
+     * @param  Request  $request  ログイン中のユーザーを取り出すために使う
+     * @return View 一般ユーザー用か管理者用の申請一覧画面。承認待ちと承認済みのタブ分けは、ビューが approval_status の文字で行う
+     */
     public function index(Request $request): View
     {
         // 管理者には、全員の申請を見せる（US014。FN047・FN048）。一般ユーザーと同じ URL なので、ここで分ける
@@ -25,16 +30,13 @@ class ApplicationController extends Controller
         // 自分の申請だけを、申請した順（古い順）に取る
         $applications = $user->applications()->orderBy('id')->get();
 
-        $formattedApplications = [];
-        foreach ($applications as $application) {
-            $formattedApplications[] = [
-                'id' => $application->id,
-                'approval_status' => $application->approval_status,
-                'date' => $application->new_date->format('Y/m/d'),
-                'comment' => $application->comment,
-                'application_date' => $application->application_date,
-            ];
-        }
+        $formattedApplications = $applications->map(fn ($application) => [
+            'id' => $application->id,
+            'approval_status' => $application->approval_status,
+            'date' => $application->new_date->format('Y/m/d'),
+            'comment' => $application->comment,
+            'application_date' => $application->application_date,
+        ]);
 
         return view('user.user-application-list', [
             'user' => $user,
@@ -42,7 +44,13 @@ class ApplicationController extends Controller
         ]);
     }
 
-    // 申請の詳細を表示する（FN033）。勤怠詳細のビューの「閲覧だけ」の表示に、申請した内容を渡す
+    /**
+     * 申請の詳細を、閲覧だけで表示する（FN033）。無い番号は 404、他の人の申請は 403
+     *
+     * @param  Request  $request  ログイン中のユーザーを取り出すために使う
+     * @param  int  $id  申請の番号
+     * @return View 勤怠詳細のビューに、申請した内容を渡した画面
+     */
     public function show(Request $request, int $id): View
     {
         $application = Application::with('proposalBreaks')->findOrFail($id);
@@ -69,7 +77,12 @@ class ApplicationController extends Controller
         ]);
     }
 
-    // 申請した休憩を、ビューの形（H:i の文字）にそろえる。閲覧だけなので、勤怠詳細のような空の1行は足さない
+    /**
+     * 申請した休憩を、ビューに渡す形にそろえる。閲覧だけなので、勤怠詳細のような空の1行は足さない
+     *
+     * @param  Application  $application  休憩を取り出す申請
+     * @return array<int, array{break_in: string, break_out: string}> H:i の文字。休憩中のまま申請した休憩の終わりは空
+     */
     private function formatProposalBreaks(Application $application): array
     {
         $breaks = [];
