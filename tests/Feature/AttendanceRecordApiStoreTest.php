@@ -145,4 +145,22 @@ class AttendanceRecordApiStoreTest extends TestCase
 
         $this->assertDatabaseCount('attendance_records', 0);
     }
+
+    // Accept ヘッダが無くても、トークンなしの登録はログイン画面へ飛ばさず 401 の JSON を返す（FN066）
+    public function test_unauthenticated_request_without_accept_header_returns_json_401(): void
+    {
+        $this->post('/api/v1/attendance-records', ['date' => '2023-06-01', 'clock_in' => '09:00:00'])
+            ->assertUnauthorized()
+            ->assertHeader('Content-Type', 'application/json');
+    }
+
+    // Accept ヘッダが無くても、入力の誤りは前の画面へ戻さず 422 の JSON を返す（FN065）
+    public function test_invalid_request_without_accept_header_returns_json_422(): void
+    {
+        Sanctum::actingAs($this->user);
+
+        $this->post('/api/v1/attendance-records', [])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['date', 'clock_in']);
+    }
 }

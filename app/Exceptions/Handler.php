@@ -54,4 +54,18 @@ class Handler extends ExceptionHandler
             return null;
         });
     }
+
+    /**
+     * 例外を JSON で返すかどうかを決める。公開API は Accept ヘッダが無くても JSON で返す（FN058・FN066）
+     *
+     * @param  Request  $request
+     */
+    protected function shouldReturnJson($request, Throwable $e): bool
+    {
+        if ($request->is('api/*')) {
+            return true;
+        }
+
+        return parent::shouldReturnJson($request, $e);
+    }
 }
