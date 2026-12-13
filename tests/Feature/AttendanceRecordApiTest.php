@@ -85,4 +85,17 @@ class AttendanceRecordApiTest extends TestCase
             ->assertNotFound()
             ->assertJsonMissing(['error' => '勤怠情報が見つかりませんでした。']);
     }
+
+    // まだ終わっていない休憩は、休憩の合計に入れない（今の時刻までの長さを足してしまわない）
+    public function test_unfinished_break_is_not_counted_in_total_break_time(): void
+    {
+        $this->travelTo('2023-06-01 16:00:00');
+        $record = AttendanceRecord::factory()->create(['date' => '2023-06-01', 'clock_out' => null]);
+        $record->breaks()->create(['break_in' => '12:00:00', 'break_out' => '13:00:00']);
+        $record->breaks()->create(['break_in' => '15:00:00', 'break_out' => null]);
+
+        $this->getJson('/api/v1/attendance-records/'.$record->id)
+            ->assertOk()
+            ->assertJsonPath('data.total_break_time', '01:00');
+    }
 }
