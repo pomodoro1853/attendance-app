@@ -163,14 +163,11 @@ class AttendanceRecordController extends Controller
      */
     private function formatBreaks(AttendanceRecord $record): array
     {
-        $breaks = [];
-        foreach ($record->breaks as $break) {
-            // 始まりは休憩入のボタンで必ず入る。終わりは休憩中だと null なので、parse(null)（今の時刻）を通さない
-            $breaks[] = [
-                'break_in' => Carbon::parse($break->break_in)->format('H:i'),
-                'break_out' => $break->break_out !== null ? Carbon::parse($break->break_out)->format('H:i') : '',
-            ];
-        }
+        // 始まりは休憩入のボタンで必ず入る。終わりは休憩中だと null なので、parse(null)（今の時刻）を通さない
+        $breaks = $record->breaks->map(fn ($break) => [
+            'break_in' => Carbon::parse($break->break_in)->format('H:i'),
+            'break_out' => $break->break_out !== null ? Carbon::parse($break->break_out)->format('H:i') : '',
+        ])->all();
 
         return $breaks;
     }

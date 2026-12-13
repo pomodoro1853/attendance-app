@@ -85,15 +85,10 @@ class ApplicationController extends Controller
      */
     private function formatProposalBreaks(Application $application): array
     {
-        $breaks = [];
-        foreach ($application->proposalBreaks as $break) {
-            // 休憩中のまま申請したときは、終わりが null
-            $breaks[] = [
-                'break_in' => Carbon::parse($break->break_in)->format('H:i'),
-                'break_out' => $break->break_out !== null ? Carbon::parse($break->break_out)->format('H:i') : '',
-            ];
-        }
-
-        return $breaks;
+        // 休憩中のまま申請したときは、終わりが null
+        return $application->proposalBreaks->map(fn ($break) => [
+            'break_in' => Carbon::parse($break->break_in)->format('H:i'),
+            'break_out' => $break->break_out !== null ? Carbon::parse($break->break_out)->format('H:i') : '',
+        ])->all();
     }
 }
