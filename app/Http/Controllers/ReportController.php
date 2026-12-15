@@ -14,6 +14,15 @@ class ReportController extends Controller
     // 1日の所定の労働時間（秒）。これを超えた分が残業（FN053）
     private const REGULAR_WORK_SECONDS = 8 * 60 * 60;
 
+    // 始業の時刻。これより後の出勤は遅刻（FN056）
+    private const WORK_START_TIME = '09:00:00';
+
+    // 終業の時刻。これより前の退勤は早退（FN056）
+    private const WORK_END_TIME = '18:00:00';
+
+    // 長時間労働とみなす1日の労働時間（秒）。これを超えたら数える（FN056）
+    private const LONG_WORK_SECONDS = 10 * 60 * 60;
+
     /**
      * マイ勤怠レポート画面を表示する（FN052〜FN056）
      *
@@ -38,10 +47,9 @@ class ReportController extends Controller
 
         // 今月の遅刻・早退・長時間労働の回数（FN056）。時刻は同じ形の文字なので、そのまま大小を比べられる（秒まで比べる）
         $anomalies = [
-            'late_count' => $thisMonth->filter(fn (AttendanceRecord $record) => $record->clock_in > '09:00:00')->count(),
-            'early_leave_count' => $thisMonth->filter(fn (AttendanceRecord $record) => $record->clock_out < '18:00:00')->count(),
-            // 10 時間を秒にした数と比べる
-            'long_work_count' => $thisMonth->filter(fn (AttendanceRecord $record) => 10 * 60 * 60 < $record->workSeconds())->count(),
+            'late_count' => $thisMonth->filter(fn (AttendanceRecord $record) => $record->clock_in > self::WORK_START_TIME)->count(),
+            'early_leave_count' => $thisMonth->filter(fn (AttendanceRecord $record) => $record->clock_out < self::WORK_END_TIME)->count(),
+            'long_work_count' => $thisMonth->filter(fn (AttendanceRecord $record) => $record->workSeconds() > self::LONG_WORK_SECONDS)->count(),
         ];
 
         return view('reports.index', [

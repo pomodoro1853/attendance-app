@@ -39,7 +39,8 @@ class ApplicationController extends Controller
         $application = Application::with(['attendanceRecord', 'proposalBreaks'])->findOrFail($id);
 
         // 承認済みなら何もしない。もう一度反映すると、承認の後に直した勤怠が申請の内容に戻ってしまう
-        if ($application->approval_status === '承認済み') {
+        // approval_status はアクセサで「承認済み」などの文字に変わるので、DB に入っている数字のまま比べる
+        if ($application->getRawOriginal('approval_status') === Application::STATUS_APPROVED) {
             return redirect('/stamp_correction_request/approve/'.$id);
         }
 
