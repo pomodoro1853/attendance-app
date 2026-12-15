@@ -16,7 +16,6 @@ class LogoutTest extends TestCase
     {
         $user = User::factory()->create();
 
-        // ログインした状態にし、ログアウトの前はログインできていることを確かめる
         $this->actingAs($user);
         $this->assertAuthenticatedAs($user);
 

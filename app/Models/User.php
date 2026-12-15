@@ -36,8 +36,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'remember_token',
     ];
 
-    // 作ったばかりの（まだ DB から読み直していない）モデルにも、DB と同じ初期値を持たせる。
-    // これが無いと、新しく作った人の admin_status が null になり、権限の判定がずれる
+    // DB から読み直す前のモデルでも admin_status が null にならず、権限の判定がずれないようにする
     protected $attributes = [
         'admin_status' => false,
     ];

@@ -45,28 +45,28 @@ class AttendanceCorrectionTest extends TestCase
             ->post('/attendance/'.$this->record->id, $input);
     }
 
-    // 出勤を退勤より後にすると「出勤時間が不適切な値です」（ID11-1）
+    // 出勤を退勤より後にすると「出勤時間が不適切な値です」（ID11）
     public function test_clock_in_after_clock_out_shows_error(): void
     {
         $this->correct(['new_clock_in' => '19:00'])
             ->assertSessionHasErrors(['new_clock_in' => '出勤時間が不適切な値です']);
     }
 
-    // 休憩の開始を退勤より後にすると「休憩時間が不適切な値です」（ID11-2）
+    // 休憩の開始を退勤より後にすると「休憩時間が不適切な値です」（ID11）
     public function test_break_in_after_clock_out_shows_error(): void
     {
         $this->correct(['new_break_in' => ['19:00', ''], 'new_break_out' => ['19:30', '']])
             ->assertSessionHasErrors(['new_break_in.0' => '休憩時間が不適切な値です']);
     }
 
-    // 休憩の終わりを退勤より後にすると「休憩時間もしくは退勤時間が不適切な値です」（ID11-3）
+    // 休憩の終わりを退勤より後にすると「休憩時間もしくは退勤時間が不適切な値です」（ID11）
     public function test_break_out_after_clock_out_shows_error(): void
     {
         $this->correct(['new_break_out' => ['19:00', '']])
             ->assertSessionHasErrors(['new_break_out.0' => '休憩時間もしくは退勤時間が不適切な値です']);
     }
 
-    // 備考が空だと「備考を記入してください」（ID11-4）
+    // 備考が空だと「備考を記入してください」（ID11）
     public function test_comment_is_required(): void
     {
         $this->correct(['comment' => ''])
@@ -91,7 +91,6 @@ class AttendanceCorrectionTest extends TestCase
     }
 
     // 退勤前（退勤が空欄・休憩の終わりも空欄）でも申請できる
-    // エラーが無いことだけでなく、戻り先と保存まで見る（500 で止まってもエラーは無いので、それだけでは見逃す）
     public function test_clock_out_can_be_blank(): void
     {
         $this->correct(['new_clock_out' => '', 'new_break_out' => ['', '']])
@@ -140,7 +139,7 @@ class AttendanceCorrectionTest extends TestCase
             ->assertSeeInOrder([$this->user->name, '09:30', '18:00', '電車遅延のため']);
     }
 
-    // 申請したあとは、詳細画面が閲覧だけになり「承認待ちのため修正はできません。」が出る（FN027。文言は機能要件一覧とテストケース一覧の文）
+    // 申請したあとは、詳細画面が閲覧だけになり「承認待ちのため修正はできません。」が出る（FN027）
     public function test_detail_is_readonly_while_pending(): void
     {
         $this->correct();

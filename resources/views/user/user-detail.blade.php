@@ -13,7 +13,6 @@
             @csrf
 
             @if (is_null($data['application']))
-                {{-- 承認待ちが無い場合：修正フォーム --}}
                 <div class="form__content">
                     <div class="form__group">
                         <label class="form__header" for="name">名前</label>
@@ -26,7 +25,7 @@
                     <div class="form__group">
                         <label class="form__header">日付</label>
                         <div class="form__input-group">
-                            {{-- 日付は表示のみ（修正不可）。名前欄と同様に枠線（border）を外す --}}
+                            {{-- 日付は修正できないので、名前欄と同じく枠線を外す --}}
                             <input class="form__input form__input--date" type="text" value="{{ $data['year'] }}" readonly>
                             <input class="form__input form__input--date" type="text" name="new_date" value="{{ $data['date'] }}" readonly>
                         </div>
@@ -49,7 +48,6 @@
                         </div>
                     </div>
 
-                    {{-- 休憩は「休憩」「休憩2」…とセクション分け表示。エラーは各行の入力欄の直下に個別表示する --}}
                     @foreach($data['breaks'] as $index => $break)
                         <div class="form__group">
                             <label class="form__header">{{ $index === 0 ? '休憩' : '休憩' . ($index + 1) }}</label>
@@ -105,7 +103,6 @@
                 </div>
 
             @else
-                {{-- 承認待ちあり：閲覧のみ --}}
                 <div class="form__content">
                     <div class="form__group">
                         <label class="form__header">名前</label>
@@ -132,7 +129,6 @@
                         </div>
                     </div>
 
-                    {{-- 休憩は「休憩」「休憩2」「休憩3」…とセクションを分けて表示 --}}
                     @foreach($data['breaks'] as $index => $break)
                         <div class="form__group">
                             <label class="form__header">{{ $index === 0 ? '休憩' : '休憩' . ($index + 1) }}</label>

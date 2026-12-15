@@ -35,7 +35,7 @@ class AttendanceListTest extends TestCase
             ->assertDontSee('07:45');
     }
 
-    // 出勤中（まだ退勤していない）の日は、退勤の欄が空になる。今の時刻（10:00）が出てしまわないか見る（FN023-2）
+    // 出勤中（まだ退勤していない）の日は、退勤の欄が空になる。今の時刻（10:00）が出てしまわないか見る（FN023）
     public function test_clock_out_is_blank_while_on_duty(): void
     {
         AttendanceRecord::factory()->for($this->user)->create(['date' => '2023-06-15', 'clock_out' => null]);
@@ -75,7 +75,7 @@ class AttendanceListTest extends TestCase
             ->assertSeeInOrder(['07/03(月)', '09:20']);
     }
 
-    // 「詳細」のリンクが、その日の勤怠詳細（/attendance/{id}）を指す。詳細画面そのものは US008 で作る
+    // 「詳細」のリンクが、その日の勤怠詳細（/attendance/{id}）を指す
     public function test_detail_link_points_to_the_day(): void
     {
         $record = AttendanceRecord::factory()->for($this->user)->create(['date' => '2023-06-01']);

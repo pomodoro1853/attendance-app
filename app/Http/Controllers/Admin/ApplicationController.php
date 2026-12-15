@@ -19,7 +19,6 @@ class ApplicationController extends Controller
      */
     public function show(int $id): View
     {
-        // ビューが申請した人の名前と休憩を使うので、一緒に読む。無い番号なら 404
         $application = Application::with(['user', 'proposalBreaks'])->findOrFail($id);
 
         return view('admin.admin-application-detail', [
@@ -38,15 +37,14 @@ class ApplicationController extends Controller
     {
         $application = Application::with(['attendanceRecord', 'proposalBreaks'])->findOrFail($id);
 
-        // 承認済みなら何もしない。もう一度反映すると、承認の後に直した勤怠が申請の内容に戻ってしまう
-        // approval_status はアクセサで「承認済み」などの文字に変わるので、DB に入っている数字のまま比べる
+        // 二重に反映して、承認後に直した勤怠を申請の内容に戻さないため。アクセサで文字に変わるので DB の値で比べる
         if ($application->getRawOriginal('approval_status') === Application::STATUS_APPROVED) {
             return redirect('/stamp_correction_request/approve/'.$id);
         }
 
         $record = $application->attendanceRecord;
 
-        // 勤怠・休憩・申請の状態は、全部そろって変える。途中で失敗したら、どれも元のまま
+        // 勤怠・休憩・申請の状態は、途中で失敗したらどれも元のまま
         DB::transaction(function () use ($application, $record) {
             $record->update([
                 'clock_in' => $application->new_clock_in,
@@ -54,10 +52,9 @@ class ApplicationController extends Controller
                 'comment' => $application->comment,
             ]);
 
-            // 今の休憩は全部消し、申請の休憩で作り直す（数が違っても、そのまま置き換わる）
+            // 休憩の数が違っても置き換わるよう、消してから作り直す
             $record->breaks()->delete();
 
-            // 申請の休憩の列名は break_in・break_out（new_ が付くのは申請そのものの列だけ）
             foreach ($application->proposalBreaks as $break) {
                 $record->breaks()->create([
                     'break_in' => $break->break_in,
@@ -70,7 +67,6 @@ class ApplicationController extends Controller
             ]);
         });
 
-        // 同じ画面に戻ると、ボタンの代わりに「承認済み」が出る
         return redirect('/stamp_correction_request/approve/'.$id);
     }
 }

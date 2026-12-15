@@ -1,8 +1,7 @@
 <?php
 
 /*
- * 認証の文言（日本語）。Fortify はログインに失敗すると trans('auth.failed') を返す。
- * 文言は FN009-c（評価項目なので一字一句このまま）。開発プロセス.md「lang/ へのメッセージファイル手動配置」による。
+ * 認証の文言（FN009 の c）。Fortify はログインに失敗すると trans('auth.failed') を返す
  */
 return [
     'failed' => 'ログイン情報が登録されていません',

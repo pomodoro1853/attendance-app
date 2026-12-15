@@ -23,7 +23,6 @@ class IndexAttendanceRecordRequest extends FormRequest
             'date' => ['nullable', 'date_format:Y-m-d'],
             'month' => ['nullable', 'date_format:Y-m'],
             'page' => ['nullable', 'integer', 'min:1'],
-            // 1ページの件数は最大 100（AP01）
             'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
         ];
     }

@@ -31,13 +31,13 @@ class ReportTest extends TestCase
         AttendanceBreak::factory()->for($record, 'attendanceRecord')->create();
     }
 
-    // 未ログインで開くと、ログイン画面へ送られる（ID20-1・FN052）
+    // 未ログインで開くと、ログイン画面へ送られる（ID20・FN052）
     public function test_guest_is_redirected_to_login(): void
     {
         $this->get('/attendance/report')->assertRedirect('/login');
     }
 
-    // 勤怠から、サマリー・月次推移・今月の異常検知が正しく計算される（ID20-2・FN053・FN054・FN056）
+    // 勤怠から、サマリー・月次推移・今月の異常検知が正しく計算される（ID20・FN053・FN054・FN056）
     public function test_statistics_are_calculated_from_records(): void
     {
         $this->work('2022-12-28', '09:00:00', '18:00:00');  // 6か月より前なので入らない
@@ -74,7 +74,7 @@ class ReportTest extends TestCase
             ->assertSee('49h 44m');
     }
 
-    // 勤怠の無いユーザーでも、エラーにならず、どれも 0 になる（ID20-3）
+    // 勤怠の無いユーザーでも、エラーにならず、どれも 0 になる（ID20）
     public function test_user_without_records_gets_zero(): void
     {
         $this->actingAs($this->user)->get('/attendance/report')

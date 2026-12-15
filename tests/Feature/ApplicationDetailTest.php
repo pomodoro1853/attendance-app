@@ -9,7 +9,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
-// 申請一覧の「詳細」から開く、申請の詳細（US009・FN033）。勤怠詳細の「閲覧だけ」の表示を使い回す
+// 申請一覧の「詳細」から開く、申請の詳細（US009・FN033）
 class ApplicationDetailTest extends TestCase
 {
     use RefreshDatabase;
@@ -24,9 +24,9 @@ class ApplicationDetailTest extends TestCase
         $this->withoutVite();
         $this->travelTo('2023-06-02 10:00:00');
         $this->user = User::factory()->create(['name' => 'テスト太郎']);
-        // 先に別の勤怠を1件作り、勤怠の番号（2）と申請の番号（1）をずらす。取り違えたときにテストで気づけるように
+        // 勤怠と申請の番号が同じにならないよう、先に別の勤怠を1件作る（取り違えに気づけるように）
         AttendanceRecord::factory()->for($this->user)->create(['date' => '2023-05-31']);
-        // 勤怠は 9:00〜18:00 のまま。申請は 9:30〜18:30 に直したいという内容
+        // 勤怠（9:00〜18:00）と申請（9:30〜18:30）の時刻を変え、どちらが出たか見分ける
         $record = AttendanceRecord::factory()->for($this->user)->create([
             'date' => '2023-06-01',
             'clock_in' => '09:00:00',
@@ -72,7 +72,7 @@ class ApplicationDetailTest extends TestCase
             ->assertDontSee('<button class="form__button--submit" type="submit">修正</button>', false);
     }
 
-    // 承認済みの申請では「承認待ちのため修正はできません。」を出さない（もう承認待ちではないため）
+    // 承認済みの申請では「承認待ちのため修正はできません。」を出さない
     public function test_approved_application_has_no_pending_message(): void
     {
         $this->application->update(['approval_status' => Application::STATUS_APPROVED]);

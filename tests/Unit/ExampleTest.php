@@ -6,9 +6,7 @@ use PHPUnit\Framework\TestCase;
 
 class ExampleTest extends TestCase
 {
-    /**
-     * A basic test example.
-     */
+    // 真が真であることを確かめる（Laravel が最初に作る見本のテスト）
     public function test_that_true_is_true(): void
     {
         $this->assertTrue(true);

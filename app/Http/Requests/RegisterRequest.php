@@ -5,12 +5,12 @@ namespace App\Http\Requests;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * 会員登録の入力チェック（US001・FN002・FN003）。ルールは基本設計書 §バリデーション、文言は FN003 と根拠メモのとおり。
+ * 会員登録の入力チェック（US001・FN002・FN003）
  */
 class RegisterRequest extends FormRequest
 {
     /**
-     * 会員登録は誰でもできる（ログイン前の画面）ので、常に許可する。
+     * ログイン前の画面なので、常に許可する
      */
     public function authorize(): bool
     {
@@ -18,7 +18,7 @@ class RegisterRequest extends FormRequest
     }
 
     /**
-     * 入力欄ごとの決まり（基本設計書 §バリデーション RegisterRequest）。
+     * 入力欄ごとの決まり
      */
     public function rules(): array
     {
@@ -31,7 +31,7 @@ class RegisterRequest extends FormRequest
     }
 
     /**
-     * エラーの文（FN003 の a〜f と、基本設計書 根拠メモの3つ）。一字一句このまま（評価項目）。
+     * エラーの文（FN003 の a〜f と、基本設計書で足した3つ）
      */
     public function messages(): array
     {

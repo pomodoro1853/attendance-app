@@ -21,7 +21,7 @@ class AttendanceRecordApiStoreTest extends TestCase
         $this->user = User::factory()->create(['name' => '山田太郎']);
     }
 
-    // 正しいデータを送ると 201 で返り、ログイン中のユーザーの勤怠が作られる（ID18-1・FN060）
+    // 正しいデータを送ると 201 で返り、ログイン中のユーザーの勤怠が作られる（ID18・FN060）
     public function test_store_creates_record_for_logged_in_user(): void
     {
         Sanctum::actingAs($this->user);
@@ -74,7 +74,7 @@ class AttendanceRecordApiStoreTest extends TestCase
             ->assertJsonPath('data.total_time', null);
     }
 
-    // 必須の項目が無いと、422 と日本語のエラーが返る（ID18-2・FN060）
+    // 必須の項目が無いと、422 と日本語のエラーが返る（ID18・FN060）
     public function test_required_fields_are_validated(): void
     {
         Sanctum::actingAs($this->user);
@@ -136,7 +136,7 @@ class AttendanceRecordApiStoreTest extends TestCase
             ->assertCreated();
     }
 
-    // ログインしていないと 401 と決まった JSON が返り、勤怠は作られない（ID19-1・FN066）
+    // ログインしていないと 401 と決まった JSON が返り、勤怠は作られない（ID19・FN066）
     public function test_guest_gets_401(): void
     {
         $this->postJson('/api/v1/attendance-records', ['date' => '2023-06-01', 'clock_in' => '09:00:00'])

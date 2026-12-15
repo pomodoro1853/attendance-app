@@ -34,7 +34,7 @@ class AttendanceRecordApiDestroyTest extends TestCase
         return $this->deleteJson('/api/v1/attendance-records/'.$id);
     }
 
-    // 本人は自分の勤怠を削除でき、204 が返る。休憩と修正申請も一緒に消える（ID18-4・ID19-2・FN062）
+    // 本人は自分の勤怠を削除でき、204 が返る。休憩と修正申請も一緒に消える（ID18・ID19・FN062）
     public function test_owner_can_delete_own_record(): void
     {
         AttendanceBreak::factory()->for($this->record, 'attendanceRecord')->create();
@@ -48,7 +48,7 @@ class AttendanceRecordApiDestroyTest extends TestCase
         $this->assertDatabaseCount('applications', 0);
     }
 
-    // ほかの一般ユーザーの勤怠は削除できず、403 と決まった JSON が返る（ID19-3・FN067・FN068）
+    // ほかの一般ユーザーの勤怠は削除できず、403 と決まった JSON が返る（ID19・FN067・FN068）
     public function test_other_user_gets_403(): void
     {
         Sanctum::actingAs(User::factory()->create());
@@ -73,7 +73,7 @@ class AttendanceRecordApiDestroyTest extends TestCase
         $this->assertDatabaseMissing('attendance_records', ['id' => $this->record->id]);
     }
 
-    // 無い番号の勤怠を削除しようとすると 404（ID18-4・FN062）
+    // 無い番号の勤怠を削除しようとすると 404（ID18・FN062）
     public function test_missing_record_returns_404(): void
     {
         Sanctum::actingAs($this->owner);
@@ -83,7 +83,7 @@ class AttendanceRecordApiDestroyTest extends TestCase
             ->assertExactJson(['error' => '勤怠情報が見つかりませんでした。']);
     }
 
-    // ログインしていないと 401 で、勤怠は消えない（ID19-1・FN066）
+    // ログインしていないと 401 で、勤怠は消えない（ID19・FN066）
     public function test_guest_gets_401(): void
     {
         $this->deleteRecord($this->record->id)

@@ -11,11 +11,11 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  */
 class ApplicationFactory extends Factory
 {
-    // 何も指定しなければ「勤怠1件に対する、承認待ちの修正申請（9:00〜18:00・電車遅延のため）」を作る
+    // 何も指定しなければ、勤怠1件に対する承認待ちの修正申請を作る
     public function definition(): array
     {
         return [
-            // attendance_record_id を先に書く。下の user_id は、この勤怠の持ち主を使うため
+            // 下の user_id がこの勤怠の持ち主を使うので、先に書く
             'attendance_record_id' => AttendanceRecord::factory(),
             'user_id' => fn (array $attributes) => AttendanceRecord::find($attributes['attendance_record_id'])->user_id,
             'new_date' => '2023-06-01',

@@ -38,11 +38,10 @@ class AttendanceController extends Controller
     {
         $user = $request->user();
         $status = $user->attendance_status;
-        // 今日の勤怠（勤務外なら null）
         $record = $user->attendanceRecords()->where('date', today()->toDateString())->first();
         $now = now()->format('H:i:s');
 
-        // 押されたボタンと今の状態が合うときだけ打刻する。状態が「出勤中」「休憩中」なら、今日の勤怠は必ずある
+        // 状態が「出勤中」「休憩中」なら、今日の勤怠は必ずある
         $action = $request->input('action');
         if ($action === 'clock_in' && $status === '勤務外') {
             $this->clockIn($user, $now);

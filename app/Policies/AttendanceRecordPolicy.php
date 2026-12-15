@@ -19,7 +19,7 @@ class AttendanceRecordPolicy
     }
 
     /**
-     * 勤怠を更新してよいか（AP04）。本人の勤怠だけ（削除と同じ決まり）
+     * 勤怠を更新してよいか（AP04）。本人の勤怠だけ
      */
     public function update(User $user, AttendanceRecord $attendanceRecord): bool
     {
@@ -31,7 +31,6 @@ class AttendanceRecordPolicy
      */
     public function delete(User $user, AttendanceRecord $attendanceRecord): bool
     {
-        // 比べた結果がそのまま true / false なので、それを返す
         return $user->id === $attendanceRecord->user_id;
     }
 }

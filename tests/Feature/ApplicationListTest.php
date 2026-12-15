@@ -34,7 +34,7 @@ class ApplicationListTest extends TestCase
         return $this->actingAs($this->user)->get('/stamp_correction_request/list');
     }
 
-    // 詳細画面から修正申請すると、申請一覧の「承認待ち」に出る（ID11・FN030-2）
+    // 詳細画面から修正申請すると、申請一覧の「承認待ち」に出る（ID11・FN030）
     public function test_application_from_detail_screen_is_listed(): void
     {
         $this->actingAs($this->user)->post('/attendance/'.$this->record->id, [
@@ -47,7 +47,7 @@ class ApplicationListTest extends TestCase
         $this->openList()->assertSeeInOrder(['id="content1"', '寝坊のため', 'id="content2"'], false);
     }
 
-    // 「承認待ち」に、自分の承認待ちの申請が全部出る（ID11・FN031-1）
+    // 「承認待ち」に、自分の承認待ちの申請が全部出る（ID11・FN031）
     public function test_all_pending_applications_are_displayed(): void
     {
         Application::factory()->for($this->record, 'attendanceRecord')->create(['comment' => '理由その1']);
@@ -56,7 +56,7 @@ class ApplicationListTest extends TestCase
         $this->openList()->assertSeeInOrder(['id="content1"', '理由その1', '理由その2', 'id="content2"'], false);
     }
 
-    // 「承認済み」に、承認された申請が出る（ID11・FN032-1）
+    // 「承認済み」に、承認された申請が出る（ID11・FN032）
     public function test_approved_applications_are_displayed(): void
     {
         Application::factory()->approved()->for($this->record, 'attendanceRecord')->create(['comment' => '承認された理由']);
@@ -64,7 +64,7 @@ class ApplicationListTest extends TestCase
         $this->openList()->assertSeeInOrder(['id="content1"', 'id="content2"', '承認された理由'], false);
     }
 
-    // 1行に、状態・名前・対象日時・申請理由・申請日時が、画面と同じ順で出る（FN031-2）
+    // 1行に、状態・名前・対象日時・申請理由・申請日時が、画面と同じ順で出る（FN031）
     public function test_row_shows_same_items_as_ui(): void
     {
         Application::factory()->for($this->record, 'attendanceRecord')->create();
@@ -80,7 +80,7 @@ class ApplicationListTest extends TestCase
         $this->openList()->assertDontSee('ほかの人の理由');
     }
 
-    // 「詳細」のリンクが、その申請（/application/{id}）を指す（ID11・FN033）。開いた先の画面は次に作る
+    // 「詳細」のリンクが、その申請（/application/{id}）を指す（ID11・FN033）
     public function test_detail_link_points_to_application(): void
     {
         $application = Application::factory()->for($this->record, 'attendanceRecord')->create();

@@ -11,7 +11,7 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // 開発プロセス.md「ダミーデータ」。ユーザーを先に作り、そのユーザーに勤怠を付ける
+        // 勤怠はユーザーに付けるので、ユーザーを先に作る
         $this->call([
             UserSeeder::class,
             AttendanceSeeder::class,

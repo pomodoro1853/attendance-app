@@ -6,17 +6,12 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/**
- * テストケース一覧 ID2「ログイン認証機能（一般ユーザー）」。US002 ログイン（FN006〜FN010）。
- * 管理者は一般ユーザーのログイン画面からは入れない（拒否して「ログイン情報が登録されていません」を出す）。
- */
+// US002 ログイン（FN006〜FN010。テストケース一覧 ID2）。管理者はこの画面から入れない
 class LoginTest extends TestCase
 {
     use RefreshDatabase;
 
-    /**
-     * ログインに使う一般ユーザーを1人作る（メール認証は済み。パスワードは password123）。
-     */
+    // ログインに使う一般ユーザーを1人作る（メール認証済み・パスワードは password123）
     private function createUser(array $overrides = []): User
     {
         return User::factory()->create(array_merge([
@@ -53,7 +48,7 @@ class LoginTest extends TestCase
         $response->assertSessionHasErrors(['password' => 'パスワードを入力してください']);
     }
 
-    // 登録と違うメールアドレス → 「ログイン情報が登録されていません」（認証の失敗。入力チェックではない）
+    // 登録と違うメールアドレス → 「ログイン情報が登録されていません」
     public function test_login_fails_with_wrong_email(): void
     {
         $this->createUser();

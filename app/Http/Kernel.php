@@ -89,9 +89,7 @@ class Kernel extends HttpKernel
         'signed' => ValidateSignature::class,
         'throttle' => ThrottleRequests::class,
         'verified' => EnsureEmailIsVerified::class,
-        // 管理者だけを通す（ルートで ->middleware('admin') と書けるようにする）
         'admin' => EnsureUserIsAdmin::class,
-        // 一般ユーザーだけを通す（ルートで ->middleware('general') と書けるようにする）
         'general' => EnsureUserIsGeneral::class,
     ];
 }

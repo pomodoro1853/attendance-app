@@ -37,7 +37,7 @@ class StaffAttendanceListTest extends TestCase
         return $this->actingAs($this->admin)->get('/admin/attendance/staff/'.$this->staff->id.$query);
     }
 
-    // 選んだスタッフの勤怠が出る（ID14-2・FN043）。ほかの人と、ログイン中の管理者の勤怠は出ない
+    // 選んだスタッフの勤怠が出る（ID14・FN043）。ほかの人と、ログイン中の管理者の勤怠は出ない
     public function test_selected_staff_records_are_displayed(): void
     {
         $record = AttendanceRecord::factory()->for($this->staff)->create(['date' => '2023-06-01']);
@@ -53,13 +53,13 @@ class StaffAttendanceListTest extends TestCase
             ->assertDontSee('07:50');
     }
 
-    // 開いたときは、今の月が出る（FN044-1）
+    // 開いたときは、今の月が出る（FN044）
     public function test_current_month_is_displayed(): void
     {
         $this->openList()->assertSee('2023/06');
     }
 
-    // 「前月」のリンク先を開くと、前の月の勤怠が出る（ID14-3・FN044-2）
+    // 「前月」のリンク先を開くと、前の月の勤怠が出る（ID14・FN044）
     public function test_previous_month_is_displayed(): void
     {
         AttendanceRecord::factory()->for($this->staff)->create(['date' => '2023-05-10', 'clock_in' => '09:15:00']);
@@ -71,7 +71,7 @@ class StaffAttendanceListTest extends TestCase
             ->assertSeeInOrder(['05/10(水)', '09:15']);
     }
 
-    // 「翌月」のリンク先を開くと、次の月の勤怠が出る（ID14-4・FN044-3）
+    // 「翌月」のリンク先を開くと、次の月の勤怠が出る（ID14・FN044）
     public function test_next_month_is_displayed(): void
     {
         AttendanceRecord::factory()->for($this->staff)->create(['date' => '2023-07-03', 'clock_in' => '09:20:00']);
@@ -83,7 +83,7 @@ class StaffAttendanceListTest extends TestCase
             ->assertSeeInOrder(['07/03(月)', '09:20']);
     }
 
-    // 「詳細」のリンクが、その日の勤怠詳細を指す（ID14-5・FN046）
+    // 「詳細」のリンクが、その日の勤怠詳細を指す（ID14・FN046）
     public function test_detail_link_points_to_the_day(): void
     {
         $record = AttendanceRecord::factory()->for($this->staff)->create(['date' => '2023-06-01']);

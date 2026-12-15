@@ -30,7 +30,7 @@ class StaffListTest extends TestCase
         $this->hanako = User::factory()->create(['name' => '一般花子', 'email' => 'hanako@example.com']);
     }
 
-    // 全ての一般ユーザーの氏名とメールアドレスが出る（ID14-1・FN041）
+    // 全ての一般ユーザーの氏名とメールアドレスが出る（ID14・FN041）
     public function test_all_general_users_are_displayed(): void
     {
         $this->actingAs($this->admin)->get('/admin/staff/list')

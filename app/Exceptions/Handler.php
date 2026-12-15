@@ -33,19 +33,16 @@ class Handler extends ExceptionHandler
             //
         });
 
-        // 公開API で、無い番号の勤怠を開いたときの 404（ID17-3）。
-        // ModelNotFoundException は、ここに届く前に NotFoundHttpException に包み直される。元の例外は getPrevious() で取り出せる
+        // 公開API の無い勤怠への 404（ID17）。ModelNotFoundException は NotFoundHttpException に包まれて届くため getPrevious() で見る
         $this->renderable(function (NotFoundHttpException $e, Request $request): ?JsonResponse {
             if ($e->getPrevious() instanceof ModelNotFoundException && $request->is('api/*')) {
                 return response()->json(['error' => '勤怠情報が見つかりませんでした。'], 404);
             }
 
-            // null を返すと、Laravel の普段の 404 の画面になる
             return null;
         });
 
-        // 公開API で、本人でも管理者でもない人が勤怠を更新・削除しようとしたときの 403（FN067・FN068）。
-        // 404 と同じく、AuthorizationException は AccessDeniedHttpException に包み直されて届く
+        // 公開API の権限の無い更新・削除への 403（FN067・FN068）。AuthorizationException も包まれて届く
         $this->renderable(function (AccessDeniedHttpException $e, Request $request): ?JsonResponse {
             if ($request->is('api/*') && $e->getPrevious() instanceof AuthorizationException) {
                 return response()->json(['error' => 'この操作を実行する権限がありません。'], 403);

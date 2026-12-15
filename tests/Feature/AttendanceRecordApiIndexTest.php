@@ -36,7 +36,7 @@ class AttendanceRecordApiIndexTest extends TestCase
         return collect($this->getJson($url)->assertOk()->json('data'))->pluck('date')->all();
     }
 
-    // 一覧が data と meta つきの JSON で返る。新しい日付から順で、ユーザーと休憩も入る（ID17-1・FN058）
+    // 一覧が data と meta つきの JSON で返る。新しい日付から順で、ユーザーと休憩も入る（ID17・FN058）
     public function test_index_returns_data_and_meta(): void
     {
         $old = $this->work($this->taro, '2023-06-01');

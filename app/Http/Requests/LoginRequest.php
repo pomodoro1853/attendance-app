@@ -5,14 +5,12 @@ namespace App\Http\Requests;
 use Laravel\Fortify\Http\Requests\LoginRequest as FortifyLoginRequest;
 
 /**
- * ログインの入力チェック（US002・US004 で共用。FN008・FN009・FN015・FN016）。
- * Fortify の LoginRequest を継承し、FortifyServiceProvider で差し替えて使う。
- * email の形式ルールは付けない（基本設計書 根拠メモ LoginRequest）。
+ * ログインの入力チェック（US002・US004 で共用。FN008・FN009・FN015・FN016）。email の形式ルールは付けない
  */
 class LoginRequest extends FortifyLoginRequest
 {
     /**
-     * 入力欄ごとの決まり（基本設計書 §バリデーション LoginRequest）。
+     * 入力欄ごとの決まり
      */
     public function rules(): array
     {
@@ -23,7 +21,7 @@ class LoginRequest extends FortifyLoginRequest
     }
 
     /**
-     * エラーの文（FN009 の a・b）。一字一句このまま（評価項目）。
+     * エラーの文（FN009 の a・b）
      */
     public function messages(): array
     {

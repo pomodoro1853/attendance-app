@@ -28,7 +28,7 @@ class AttendanceRecordController extends Controller
     {
         $record = AttendanceRecord::with('breaks')->findOrFail($id);
 
-        // 管理者は、誰の勤怠でも開ける。名前の欄には、ログイン中の管理者ではなく勤怠の持ち主を出す
+        // 名前の欄には、ログイン中の管理者ではなく勤怠の持ち主を出す
         if ($request->user()->admin_status) {
             return view('admin.admin-detail', [
                 'user' => $record->user,
@@ -40,7 +40,7 @@ class AttendanceRecordController extends Controller
 
         return view('user.user-detail', [
             'user' => $request->user(),
-            // 承認待ちの申請があれば、ビューは閲覧だけの表示に切り替わる（FN027）
+            // 承認待ちの申請があれば、閲覧だけの表示にする（FN027）
             'data' => $this->detailData($record) + [
                 'application' => $record->applications()->where('approval_status', Application::STATUS_PENDING)->first(),
             ],
@@ -62,7 +62,7 @@ class AttendanceRecordController extends Controller
             'year' => $date->format('Y年'),
             'date' => $date->format('n月j日'),
             'clock_in' => Carbon::parse($record->clock_in)->format('H:i'),
-            // 出勤中の日は退勤の時刻がまだ無い（一覧の buildRows と同じ守り）
+            // 出勤中の日は退勤の時刻がまだ無い
             'clock_out' => $record->clock_out !== null ? Carbon::parse($record->clock_out)->format('H:i') : '',
             'breaks' => $this->formatBreaks($record),
             'comment' => $record->comment,
@@ -88,12 +88,12 @@ class AttendanceRecordController extends Controller
 
         abort_if($record->user_id !== $request->user()->id, 403);
 
-        // 承認待ちの申請があるときは、画面を通さず直接送られても、2件目の申請を作らない（FN027）
+        // 画面を通さず直接送られても、承認待ちの申請を2件にしない（FN027）
         if ($record->applications()->where('approval_status', Application::STATUS_PENDING)->exists()) {
             return redirect('/attendance/'.$id);
         }
 
-        // 申請と申請の休憩は、両方そろって保存する。途中で失敗したら、どちらも保存しない
+        // 申請と申請の休憩は、途中で失敗したらどちらも保存しない
         DB::transaction(function () use ($request, $record) {
             $application = new Application([
                 'new_date' => $record->date,
@@ -102,13 +102,13 @@ class AttendanceRecordController extends Controller
                 'comment' => $request->input('comment'),
                 'approval_status' => Application::STATUS_PENDING,
             ]);
-            // user_id・attendance_record_id は $fillable に入れていないので、直接入れる（clockIn と同じ）
+            // user_id・attendance_record_id は $fillable に入れていないので、直接入れる
             $application->user_id = $record->user_id;
             $application->attendance_record_id = $record->id;
             $application->save();
 
             foreach ($request->input('new_break_in', []) as $index => $breakIn) {
-                // 末尾の空の休憩欄（何も入れていない行）は保存しない
+                // 末尾の空の休憩欄は保存しない
                 if ($breakIn === null) {
                     continue;
                 }
@@ -130,20 +130,19 @@ class AttendanceRecordController extends Controller
      */
     private function updateDirectly(AttendanceCorrectionRequest $request, AttendanceRecord $record): void
     {
-        // 勤怠と休憩は、両方そろって直す。途中で失敗したら、どちらも元のまま
+        // 勤怠と休憩は、途中で失敗したらどちらも元のまま
         DB::transaction(function () use ($request, $record) {
-            // 持ち主（user_id）と日付は変えない。直すのは画面で入力できる3つの欄だけ
             $record->update([
                 'clock_in' => $request->input('new_clock_in'),
                 'clock_out' => $request->input('new_clock_out'),
                 'comment' => $request->input('comment'),
             ]);
 
-            // 今の休憩を消してから作り直す（何件を直し、何件を足したかを比べなくて済む）
+            // 既存の休憩と1件ずつ比べずに済むよう、消してから作り直す
             $record->breaks()->delete();
 
             foreach ($request->input('new_break_in', []) as $index => $breakIn) {
-                // 末尾の空の休憩欄（何も入れていない行）は保存しない
+                // 末尾の空の休憩欄は保存しない
                 if ($breakIn === null) {
                     continue;
                 }
@@ -163,7 +162,7 @@ class AttendanceRecordController extends Controller
      */
     private function formatBreaks(AttendanceRecord $record): array
     {
-        // 始まりは休憩入のボタンで必ず入る。終わりは休憩中だと null なので、parse(null)（今の時刻）を通さない
+        // 休憩中は終わりが null。parse(null) は今の時刻になるので通さない
         $breaks = $record->breaks->map(fn ($break) => [
             'break_in' => Carbon::parse($break->break_in)->format('H:i'),
             'break_out' => $break->break_out !== null ? Carbon::parse($break->break_out)->format('H:i') : '',

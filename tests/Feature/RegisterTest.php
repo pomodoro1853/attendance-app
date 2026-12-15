@@ -7,17 +7,12 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
-/**
- * テストケース一覧 ID1「認証機能（一般ユーザー）」。US001 会員登録（FN001〜FN005）。
- * メッセージは機能要件一覧 FN003 の文言（一字一句そのまま。評価項目）。
- */
+// US001 会員登録（FN001〜FN005。テストケース一覧 ID1）。メッセージは FN003 の文言どおり
 class RegisterTest extends TestCase
 {
     use RefreshDatabase;
 
-    /**
-     * 正しい入力一式を返す。テストごとに、確かめたい項目だけを $overrides で書き換える。
-     */
+    // 正しい入力一式を返す。確かめたい項目だけを $overrides で書き換える
     private function validInput(array $overrides = []): array
     {
         return array_merge([
@@ -44,7 +39,7 @@ class RegisterTest extends TestCase
         $response->assertSessionHasErrors(['email' => 'メールアドレスを入力してください']);
     }
 
-    // メールの形式ではない → 「メールアドレスはメール形式で入力してください」（FN003-d。テストケース一覧には無いが文言が評価項目）
+    // メールの形式ではない → 「メールアドレスはメール形式で入力してください」（FN003）
     public function test_email_must_be_valid_format(): void
     {
         $response = $this->post('/register', $this->validInput(['email' => 'not-an-email']));
@@ -52,7 +47,7 @@ class RegisterTest extends TestCase
         $response->assertSessionHasErrors(['email' => 'メールアドレスはメール形式で入力してください']);
     }
 
-    // 登録済みのメールアドレス → 「このメールアドレスは既に登録されています」（文言は基本設計書のバリデーションの根拠メモ）
+    // 登録済みのメールアドレス → 「このメールアドレスは既に登録されています」
     public function test_email_must_be_unique(): void
     {
         User::factory()->create(['email' => 'test@example.com']);

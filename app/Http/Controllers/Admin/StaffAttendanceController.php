@@ -37,28 +37,24 @@ class StaffAttendanceController extends Controller
      */
     public function export(Request $request): StreamedResponse
     {
-        // フォームの隠し欄（user_id・year_month）から、誰のどの月かを受け取る。無い id は 404
         $user = User::findOrFail($request->input('user_id'));
-        // 画面と同じ表を作る処理を使う（打刻の無い日も、日付だけの行になる）
+        // 画面の一覧と同じ列にするため、同じ表を作る処理を使う
         $attendance = $this->monthlyAttendance($user, $request->input('year_month'));
         $rows = $attendance['formattedAttendanceRecords'];
         $fileName = 'attendance_'.$user->id.'_'.$attendance['date']->format('Y-m').'.csv';
 
-        // 中身を書く関数を渡すと、ダウンロードのときに呼ばれ、書いたものがそのままファイルの中身になる
         return response()->streamDownload(function () use ($rows) {
-            // php://output は「返事の本文」へ書く先
             $stream = fopen('php://output', 'w');
-            // Excel で開いても文字化けしないよう、先頭に BOM（UTF-8 の印）を付ける
+            // Excel で開いても文字化けしないよう、先頭に BOM を付ける
             fwrite($stream, "\u{FEFF}");
             fputcsv($stream, ['日付', '出勤', '退勤', '休憩', '合計']);
 
-            // 1日分ずつ、その場で1行書く（fputcsv は1回で1行。並べるのは文字だけ）
             foreach ($rows as $row) {
                 fputcsv($stream, [
                     $row['date'],
                     $row['clock_in'],
                     $row['clock_out'],
-                    // 休憩と合計は、画面と同じく 1:00 の形。打刻の無い日は空
+                    // 画面の表示（1:00 の形）に合わせる
                     ! empty($row['total_break_time']) ? Carbon::parse($row['total_break_time'])->format('G:i') : '',
                     ! empty($row['total_time']) ? Carbon::parse($row['total_time'])->format('G:i') : '',
                 ]);

@@ -16,14 +16,13 @@ class AttendanceRecordResource extends JsonResource
         return [
             'id' => $this->id,
             'user_id' => $this->user_id,
-            // 関連は total_break_time より前に置く（total_break_time が休憩を自動で読み込むため、後ろだと whenLoaded が「読み込み済み」と見てしまう）
+            // total_break_time が休憩を読み込むため、後ろに置くと whenLoaded が常に「読み込み済み」になる
             'user' => new UserResource($this->whenLoaded('user')),
             'breaks' => AttendanceBreakResource::collection($this->whenLoaded('breaks')),
             'applications' => ApplicationResource::collection($this->whenLoaded('applications')),
             'date' => $this->date,
             'clock_in' => $this->clock_in,
             'clock_out' => $this->clock_out,
-            // 08:00 の形（アクセサ）。退勤前は null
             'total_time' => $this->total_time,
             'total_break_time' => $this->total_break_time,
             'comment' => $this->comment,

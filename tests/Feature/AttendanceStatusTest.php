@@ -6,10 +6,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/**
- * テストケース一覧 ID5「ステータス確認機能」のうち、User の attendance_status アクセサの部分。
- * 打刻画面（US006）ができたら、画面に表示されるかのテストをこのファイルに足す。
- */
+// テストケース一覧 ID5「ステータス確認機能」のうち、User の attendance_status の部分
 class AttendanceStatusTest extends TestCase
 {
     use RefreshDatabase;

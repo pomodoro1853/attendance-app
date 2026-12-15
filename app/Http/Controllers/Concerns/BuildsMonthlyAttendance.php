@@ -22,8 +22,7 @@ trait BuildsMonthlyAttendance
     {
         $month = $this->targetMonth($date);
 
-        // その月の $user の勤怠。休憩も一緒に読み込み、合計の計算で1行ごとに SQL が走るのを防ぐ（N+1 対策）
-        // keyBy('date') で「'2023-06-01' => その日の勤怠」の形にして、日付から探せるようにする
+        // 休憩も一緒に読む（N+1 対策）。日付から探せるよう date をキーにする
         $records = $user->attendanceRecords()
             ->with('breaks')
             ->whereBetween('date', [$month->toDateString(), $month->copy()->endOfMonth()->toDateString()])
@@ -54,7 +53,7 @@ trait BuildsMonthlyAttendance
     }
 
     /**
-     * 月の1日〜末日を1行ずつ作る。勤怠の無い日は日付だけ入れて、ほかは空にする（FN023-2）
+     * 月の1日〜末日を1行ずつ作る。勤怠の無い日は日付だけ入れて、ほかは空にする（FN023）
      *
      * @param  Carbon  $month  表示する月の1日
      * @param  Collection<string, AttendanceRecord>  $records  「日付 => その日の勤怠」の並び
@@ -65,15 +64,14 @@ trait BuildsMonthlyAttendance
         $days = collect(CarbonPeriod::create($month, $month->copy()->endOfMonth()));
 
         return $days->map(function (Carbon $day) use ($records) {
-            // その日の勤怠（無い日は null）
             $record = $records->get($day->toDateString());
 
             return [
                 'id' => $record?->id,
                 'date' => $day->isoFormat('MM/DD(ddd)'),
-                // 勤怠があれば出勤の時刻は必ずある。無い日に parse(null) を通すと「今の時刻」が出てしまうので、先に分ける
+                // parse(null) は今の時刻になるので、勤怠の無い日は先に分ける
                 'clock_in' => $record !== null ? Carbon::parse($record->clock_in)->format('H:i') : '',
-                // 出勤中（まだ退勤していない）の日は、勤怠があっても退勤の時刻が null なので、時刻そのものを確かめる
+                // 出勤中の日は勤怠があっても退勤が null なので、時刻そのものを確かめる
                 'clock_out' => $record?->clock_out !== null ? Carbon::parse($record->clock_out)->format('H:i') : '',
                 'total_break_time' => $record?->total_break_time,
                 'total_time' => $record?->total_time,

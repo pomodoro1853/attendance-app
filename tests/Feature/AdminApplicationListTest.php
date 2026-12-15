@@ -44,7 +44,7 @@ class AdminApplicationListTest extends TestCase
         return $this->actingAs($this->admin)->get('/stamp_correction_request/list');
     }
 
-    // 「承認待ち」に、全員の承認待ちの申請が出る（ID15・FN047-1）
+    // 「承認待ち」に、全員の承認待ちの申請が出る（ID15・FN047）
     public function test_all_users_pending_applications_are_displayed(): void
     {
         Application::factory()->for($this->taroRecord, 'attendanceRecord')->create(['comment' => '太郎の理由']);
@@ -53,7 +53,7 @@ class AdminApplicationListTest extends TestCase
         $this->openList()->assertSeeInOrder(['id="content1"', '太郎の理由', '花子の理由', 'id="content2"'], false);
     }
 
-    // 「承認済み」に、全員の承認済みの申請が出る（ID15・FN048-1）
+    // 「承認済み」に、全員の承認済みの申請が出る（ID15・FN048）
     public function test_all_users_approved_applications_are_displayed(): void
     {
         Application::factory()->approved()->for($this->taroRecord, 'attendanceRecord')->create(['comment' => '太郎の理由']);
@@ -62,7 +62,7 @@ class AdminApplicationListTest extends TestCase
         $this->openList()->assertSeeInOrder(['id="content1"', 'id="content2"', '太郎の理由', '花子の理由'], false);
     }
 
-    // 1行に、状態・名前・対象日時・申請理由・申請日時が、画面と同じ順で出る（FN047-2・FN048-2）
+    // 1行に、状態・名前・対象日時・申請理由・申請日時が、画面と同じ順で出る（FN047・FN048）
     public function test_row_shows_same_items_as_ui(): void
     {
         Application::factory()->for($this->taroRecord, 'attendanceRecord')->create();
@@ -70,7 +70,7 @@ class AdminApplicationListTest extends TestCase
         $this->openList()->assertSeeInOrder(['承認待ち', '一般太郎', '2023/06/01', '電車遅延のため', '2023/06/02']);
     }
 
-    // 「詳細」のリンクが、その申請の承認画面を指す（FN049）。開いた先の画面は次に作る
+    // 「詳細」のリンクが、その申請の承認画面を指す（FN049）
     public function test_detail_link_points_to_approval_screen(): void
     {
         $application = Application::factory()->for($this->taroRecord, 'attendanceRecord')->create();

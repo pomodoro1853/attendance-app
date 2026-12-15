@@ -54,7 +54,7 @@ class AdminApplicationApproveTest extends TestCase
         return $this->actingAs($this->admin)->get('/stamp_correction_request/approve/'.$application->id);
     }
 
-    // 選んだ申請の、名前・日付・出勤退勤・休憩・備考が出る（ID15・FN050-1）
+    // 選んだ申請の、名前・日付・出勤退勤・休憩・備考が出る（ID15・FN050）
     public function test_selected_application_is_displayed(): void
     {
         $this->openApproveScreen($this->taroApplication)
@@ -99,7 +99,7 @@ class AdminApplicationApproveTest extends TestCase
         return $this->actingAs($this->admin)->post('/stamp_correction_request/approve/'.$application->id);
     }
 
-    // 承認すると、管理者の申請一覧で「承認待ち」から「承認済み」に移る（ID15・FN051-1）
+    // 承認すると、管理者の申請一覧で「承認待ち」から「承認済み」に移る（ID15・FN051）
     public function test_approved_application_moves_to_approved_tab_for_admin(): void
     {
         $this->approve($this->taroApplication)->assertRedirect('/stamp_correction_request/approve/'.$this->taroApplication->id);
@@ -108,7 +108,7 @@ class AdminApplicationApproveTest extends TestCase
             ->assertSeeInOrder(['id="content1"', 'id="content2"', '太郎の理由'], false);
     }
 
-    // 承認すると、勤怠の出勤・退勤・休憩・備考が、申請の内容に置き換わる（ID15・FN051-2）
+    // 承認すると、勤怠の出勤・退勤・休憩・備考が、申請の内容に置き換わる（ID15・FN051）
     public function test_approval_updates_attendance_record_with_application(): void
     {
         $record = $this->taroApplication->attendanceRecord;
@@ -129,7 +129,7 @@ class AdminApplicationApproveTest extends TestCase
         );
     }
 
-    // 承認すると、一般ユーザーの申請一覧でも「承認済み」に移る（ID15・FN051-3）
+    // 承認すると、一般ユーザーの申請一覧でも「承認済み」に移る（ID15・FN051）
     public function test_approved_application_moves_to_approved_tab_for_user(): void
     {
         $this->approve($this->taroApplication);

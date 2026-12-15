@@ -31,21 +31,20 @@ class ReportController extends Controller
      */
     public function index(Request $request): View
     {
-        // 今月を最後にした6か月分の月初（古い順）。月末が31日の月でもずれないよう NoOverflow を使う
+        // 月末が31日の月でもずれないよう NoOverflow を使う
         $months = collect(range(5, 0))
             ->map(fn (int $monthsAgo) => today()->startOfMonth()->subMonthsNoOverflow($monthsAgo));
 
-        // 6か月分の勤怠のうち、退勤まで終わった日だけを集計に使う。休憩も一緒に読む（N+1 対策）
+        // 退勤まで終わった日だけを集計に使う。休憩も一緒に読む（N+1 対策）
         $records = $request->user()->attendanceRecords()
             ->with('breaks')
             ->whereBetween('date', [$months->first()->toDateString(), today()->endOfMonth()->toDateString()])
             ->whereNotNull('clock_out')
             ->get();
 
-        // 今月の勤怠（異常検知に使う）
         $thisMonth = $records->filter(fn (AttendanceRecord $record) => $record->date >= $months->last()->toDateString());
 
-        // 今月の遅刻・早退・長時間労働の回数（FN056）。時刻は同じ形の文字なので、そのまま大小を比べられる（秒まで比べる）
+        // 時刻は同じ形の文字なので、そのまま大小を比べられる（FN056）
         $anomalies = [
             'late_count' => $thisMonth->filter(fn (AttendanceRecord $record) => $record->clock_in > self::WORK_START_TIME)->count(),
             'early_leave_count' => $thisMonth->filter(fn (AttendanceRecord $record) => $record->clock_out < self::WORK_END_TIME)->count(),
@@ -72,7 +71,7 @@ class ReportController extends Controller
         return [
             'total_work_minutes' => intdiv($workSeconds, 60),
             'total_overtime_minutes' => intdiv($this->overtimeSeconds($records), 60),
-            // 勤怠の無いユーザーでも 0 で割らないよう、日数が 0 なら 0
+            // 勤怠が無くても 0 で割らないため
             'avg_work_minutes' => $records->isEmpty() ? 0 : intdiv(intdiv($workSeconds, $records->count()), 60),
         ];
     }
@@ -86,11 +85,10 @@ class ReportController extends Controller
      */
     private function monthlyTrend(Collection $months, Collection $records): array
     {
-        // 「'2023-06' => その月の勤怠」の形に分ける（date は '2023-06-01' の文字なので、先頭7文字が年-月）
+        // date の先頭7文字（年-月）で分ける
         $recordsByMonth = $records->groupBy(fn (AttendanceRecord $record) => substr($record->date, 0, 7));
 
         return $months->map(function (Carbon $month) use ($recordsByMonth) {
-            // 勤怠の無い月は、空の並びにして 0 を出す
             $monthRecords = $recordsByMonth->get($month->format('Y-m'), collect());
 
             return [

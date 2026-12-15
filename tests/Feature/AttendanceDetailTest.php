@@ -22,7 +22,7 @@ class AttendanceDetailTest extends TestCase
     {
         parent::setUp();
         $this->withoutVite();
-        // 休憩中の日を作るテストがあるので、今の時刻を 12:30 に固定する（parse(null) が 12:30 を出すと分かるように）
+        // 休憩中の日のテストで「今の時刻」が出ていないか見分けるため、12:30 に固定する
         $this->travelTo('2023-06-01 12:30:00');
         $this->user = User::factory()->create(['name' => 'テスト太郎']);
         $this->record = AttendanceRecord::factory()->for($this->user)->create(['date' => '2023-06-01']);
@@ -56,7 +56,7 @@ class AttendanceDetailTest extends TestCase
             ->assertSee('name="new_clock_out" value="18:00"', false);
     }
 
-    // 「休憩」が打刻と同じで、休憩の回数ぶんの行と、空の行が 1 つ出る（FN026-4）
+    // 「休憩」が打刻と同じで、休憩の回数ぶんの行と、空の行が 1 つ出る（FN026）
     public function test_breaks_match_stamps_with_one_blank_row(): void
     {
         AttendanceBreak::factory()->for($this->record, 'attendanceRecord')->create();

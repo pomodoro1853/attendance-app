@@ -60,13 +60,13 @@ class AdminAttendanceListTest extends TestCase
             ->assertDontSee('前日だけ次郎');
     }
 
-    // 開いたときは今日の日付が出る（ID12・FN035-1）
+    // 開いたときは今日の日付が出る（ID12・FN035）
     public function test_current_date_is_displayed(): void
     {
         $this->openList()->assertSee('2023年06月02日の勤怠')->assertSee('2023/06/02');
     }
 
-    // 「前日」のリンクが前日を指し、開くと前日の勤怠が出る（ID12・FN035-2）
+    // 「前日」のリンクが前日を指し、開くと前日の勤怠が出る（ID12・FN035）
     public function test_previous_day_records_are_displayed(): void
     {
         $this->openList()->assertSee('href="?date=2023-06-01"', false);
@@ -77,7 +77,7 @@ class AdminAttendanceListTest extends TestCase
             ->assertDontSee('退勤済み太郎');
     }
 
-    // 「翌日」のリンクが翌日を指し、開くと翌日の日付が出る（ID12・FN035-3）
+    // 「翌日」のリンクが翌日を指し、開くと翌日の日付が出る（ID12・FN035）
     public function test_next_day_is_displayed(): void
     {
         $this->openList()->assertSee('href="?date=2023-06-03"', false);

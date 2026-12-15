@@ -15,7 +15,6 @@ class ApplicationResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            // 「承認待ち」「承認済み」の文字（アクセサ）
             'approval_status' => $this->approval_status,
             'new_date' => $this->new_date->format('Y-m-d'),
             'new_clock_in' => $this->new_clock_in,

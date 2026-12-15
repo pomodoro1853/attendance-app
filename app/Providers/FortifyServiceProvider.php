@@ -40,20 +40,16 @@ class FortifyServiceProvider extends ServiceProvider
     {
         Fortify::createUsersUsing(CreateNewUser::class);
 
-        // 会員登録画面（US001）。提供ビュー views/user/register を使う
         Fortify::registerView(fn () => view('user.register'));
 
-        // ログイン画面（US002）。提供ビュー views/user/user-login を使う
         Fortify::loginView(fn () => view('user.user-login'));
 
-        // メール認証誘導画面（FN011）。提供ビュー views/auth/verify-email を使う
         Fortify::verifyEmailView(fn () => view('auth.verify-email'));
 
-        // ログインの判定（US002・US004）。ユーザーを返すと成功、null を返すと「ログイン情報が登録されていません」
+        // ログインの判定（US002・US004）。null を返すと「ログイン情報が登録されていません」になる
         Fortify::authenticateUsing(function (Request $request) {
             $user = User::where('email', $request->email)->first();
 
-            // ユーザーがいない、またはパスワードが違う → 拒否
             if ($user === null || ! Hash::check($request->password, $user->password)) {
                 return null;
             }

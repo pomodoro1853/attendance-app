@@ -49,7 +49,7 @@ class AttendanceRecordApiUpdateTest extends TestCase
         return $admin;
     }
 
-    // 本人が PUT で送ると 200 で返り、勤怠が更新される（ID18-3・ID19-2・FN061）
+    // 本人が PUT で送ると 200 で返り、勤怠が更新される（ID18・ID19・FN061）
     public function test_owner_can_update_own_record(): void
     {
         Sanctum::actingAs($this->owner);
@@ -224,7 +224,7 @@ class AttendanceRecordApiUpdateTest extends TestCase
             ->assertOk();
     }
 
-    // ほかの一般ユーザーの勤怠は更新できず、403 と決まった JSON が返る（ID19-3・FN067・FN068）
+    // ほかの一般ユーザーの勤怠は更新できず、403 と決まった JSON が返る（ID19・FN067・FN068）
     public function test_other_user_gets_403(): void
     {
         Sanctum::actingAs(User::factory()->create());
@@ -256,7 +256,7 @@ class AttendanceRecordApiUpdateTest extends TestCase
         $this->assertDatabaseHas('attendance_records', ['id' => $this->record->id, 'comment' => '管理者が修正']);
     }
 
-    // 無い番号の勤怠を更新しようとすると 404（ID18-3・FN061）
+    // 無い番号の勤怠を更新しようとすると 404（ID18・FN061）
     public function test_missing_record_returns_404(): void
     {
         Sanctum::actingAs($this->owner);
@@ -266,7 +266,7 @@ class AttendanceRecordApiUpdateTest extends TestCase
             ->assertExactJson(['error' => '勤怠情報が見つかりませんでした。']);
     }
 
-    // ログインしていないと 401 で、勤怠は変わらない（ID19-1・FN066）
+    // ログインしていないと 401 で、勤怠は変わらない（ID19・FN066）
     public function test_guest_gets_401(): void
     {
         $this->putRecord($this->record->id, ['comment' => '書き換え'])

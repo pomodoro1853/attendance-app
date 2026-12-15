@@ -15,7 +15,7 @@ class AttendanceRecordApiTest extends TestCase
 {
     use RefreshDatabase;
 
-    // 勤怠詳細が、ユーザー・休憩・修正申請と一緒に JSON で返る。ログインしていなくても取れる（ID17-2・FN059）
+    // 勤怠詳細が、ユーザー・休憩・修正申請と一緒に JSON で返る。ログインしていなくても取れる（ID17・FN059）
     public function test_show_returns_record_with_user_breaks_and_applications(): void
     {
         $record = AttendanceRecord::factory()
@@ -41,12 +41,11 @@ class AttendanceRecordApiTest extends TestCase
             ]]);
     }
 
-    // 関連を読み込んでいない勤怠では、user・breaks・applications を出さない（FN064 の whenLoaded。一覧で使う形）
+    // 関連を読み込んでいない勤怠では、user・breaks・applications を出さない（FN064）
     public function test_relations_are_omitted_when_not_loaded(): void
     {
         $record = AttendanceRecord::factory()->create();
 
-        // resolve() は、Resource が実際に JSON にする配列を返す
         $data = (new AttendanceRecordResource(AttendanceRecord::find($record->id)))->resolve();
 
         $this->assertSame($record->id, $data['id']);
@@ -55,7 +54,7 @@ class AttendanceRecordApiTest extends TestCase
         $this->assertArrayNotHasKey('applications', $data);
     }
 
-    // 無い番号の勤怠を API で開くと、404 と決まった形の JSON が返る（ID17-3・エラーレスポンスの統一）
+    // 無い番号の勤怠を API で開くと、404 と決まった形の JSON が返る（ID17・エラーレスポンスの統一）
     public function test_missing_record_returns_404_json(): void
     {
         $this->getJson('/api/v1/attendance-records/99999')
@@ -63,7 +62,7 @@ class AttendanceRecordApiTest extends TestCase
             ->assertExactJson(['error' => '勤怠情報が見つかりませんでした。']);
     }
 
-    // API 以外の画面の 404 は、これまでどおり（API 用の文は出さない。api/* のパスだけ）
+    // API 以外の画面の 404 では、API 用の文を出さない（api/* のパスだけ）
     public function test_web_404_is_not_changed(): void
     {
         $this->withoutVite();

@@ -25,7 +25,7 @@ class StoreAttendanceRecordRequest extends FormRequest
             'date' => [
                 'required',
                 'date_format:Y-m-d',
-                // 同じ人が同じ日の勤怠を2つ持たないようにする（ほかの人の同じ日は重なってよい）
+                // 同じ人の同じ日は1件だけ（ほかの人の同じ日は重なってよい）
                 Rule::unique('attendance_records')->where('user_id', $this->user()->id),
             ],
             'clock_in' => ['required', 'date_format:H:i:s'],

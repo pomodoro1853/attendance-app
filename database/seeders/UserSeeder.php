@@ -17,7 +17,7 @@ class UserSeeder extends Seeder
                 'email' => "user{$number}@example.com",
                 'password' => Hash::make('password'),
             ]);
-            // $fillable に入れていない列は、直接入れてから保存する
+            // $fillable に無い列なので直接入れる
             $user->email_verified_at = now();
             $user->admin_status = $number === 3;
             $user->save();

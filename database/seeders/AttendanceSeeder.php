@@ -7,8 +7,7 @@ use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 
-// 開発プロセス.md「ダミーデータ」の勤怠と休憩。全レコードに 12:00〜13:00 の休憩を付ける。
-// 管理者（user3）は打刻しないので、勤怠を作らない
+// 開発プロセス.md「ダミーデータ」の勤怠と休憩。管理者（user3）は打刻しないので作らない
 class AttendanceSeeder extends Seeder
 {
     // user1 の当月 17 日の内訳。[出勤, 退勤, 日数]
@@ -24,11 +23,11 @@ class AttendanceSeeder extends Seeder
     {
         $this->seedUser1(User::where('email', 'user1@example.com')->first());
 
-        // user2 は「実運用に近い」データ。5 か月前の 1 日から昨日までの平日に、少しずつ違う時刻で出勤する
+        // user2 は実運用に近いデータ
         $this->seedRealistic(User::where('email', 'user2@example.com')->first());
     }
 
-    // user1: 過去 5 か月は各月の平日から月全体に散らして 15 日を 9:00〜18:00、当月は最初の平日 17 日を内訳どおりに作る
+    // user1: 過去 5 か月は各月 15 日を 9:00〜18:00、当月は 17 日を内訳どおりに作る
     private function seedUser1(User $user): void
     {
         for ($monthsAgo = 5; $monthsAgo >= 1; $monthsAgo--) {
@@ -82,7 +81,6 @@ class AttendanceSeeder extends Seeder
     }
 
     // その月の平日の中から、月の初めから終わりまで均等に散らばるように $count 日を選ぶ（過去の月だけに使う）
-    // 例: 平日が 21 日なら、0・1・2・4・5・…番目のように、だいたい 3 日おきに 1 日を飛ばす
     private function spreadWeekdays(Carbon $month, int $count): array
     {
         $all = [];
@@ -96,7 +94,6 @@ class AttendanceSeeder extends Seeder
 
         $dates = [];
         for ($i = 0; $i < $count; $i++) {
-            // 平日の数を $count 個に等分したときの、i 番目の区切りの位置。intdiv は割り算の小数を切り捨てる
             $dates[] = $all[intdiv($i * count($all), $count)];
         }
 
@@ -111,7 +108,7 @@ class AttendanceSeeder extends Seeder
             'clock_in' => $clockIn.':00',
             'clock_out' => $clockOut.':00',
         ]);
-        // user_id は $fillable に入れていないので、直接入れてから保存する
+        // user_id は $fillable に無いので直接入れる
         $record->user_id = $user->id;
         $record->save();
 

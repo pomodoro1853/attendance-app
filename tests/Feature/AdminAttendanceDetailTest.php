@@ -57,7 +57,7 @@ class AdminAttendanceDetailTest extends TestCase
             ->post('/attendance/'.$this->record->id, $input);
     }
 
-    // 選んだ勤怠の内容が、管理者用の詳細画面に出る（ID13-1・FN037）。名前は勤怠の持ち主
+    // 選んだ勤怠の内容が、管理者用の詳細画面に出る（ID13・FN037）。名前は勤怠の持ち主
     public function test_selected_record_is_displayed(): void
     {
         $this->actingAs($this->admin)->get('/attendance/'.$this->record->id)
@@ -74,35 +74,35 @@ class AdminAttendanceDetailTest extends TestCase
             ->assertDontSee('value="08:15"', false);
     }
 
-    // 出勤を退勤より後にすると「出勤時間もしくは退勤時間が不適切な値です」（ID13-2・FN039-1）
+    // 出勤を退勤より後にすると「出勤時間もしくは退勤時間が不適切な値です」（ID13・FN039）
     public function test_clock_in_after_clock_out_shows_error(): void
     {
         $this->correct(['new_clock_in' => '19:00'])
             ->assertSessionHasErrors(['new_clock_in' => '出勤時間もしくは退勤時間が不適切な値です']);
     }
 
-    // 休憩の開始を退勤より後にすると「休憩時間が不適切な値です」（ID13-3・FN039-2）
+    // 休憩の開始を退勤より後にすると「休憩時間が不適切な値です」（ID13・FN039）
     public function test_break_in_after_clock_out_shows_error(): void
     {
         $this->correct(['new_break_in' => ['19:00', ''], 'new_break_out' => ['19:30', '']])
             ->assertSessionHasErrors(['new_break_in.0' => '休憩時間が不適切な値です']);
     }
 
-    // 休憩の終わりを退勤より後にすると「休憩時間もしくは退勤時間が不適切な値です」（ID13-4・FN039-3）
+    // 休憩の終わりを退勤より後にすると「休憩時間もしくは退勤時間が不適切な値です」（ID13・FN039）
     public function test_break_out_after_clock_out_shows_error(): void
     {
         $this->correct(['new_break_out' => ['19:00', '']])
             ->assertSessionHasErrors(['new_break_out.0' => '休憩時間もしくは退勤時間が不適切な値です']);
     }
 
-    // 備考が空だと「備考を記入してください」（ID13-5・FN039-4）
+    // 備考が空だと「備考を記入してください」（ID13・FN039）
     public function test_empty_comment_shows_error(): void
     {
         $this->correct(['comment' => ''])
             ->assertSessionHasErrors(['comment' => '備考を記入してください']);
     }
 
-    // 「修正」で、申請ではなく勤怠そのものが直る（FN040-1）。前の休憩は、入力した休憩に置き換わる
+    // 「修正」で、申請ではなく勤怠そのものが直る（FN040）。前の休憩は、入力した休憩に置き換わる
     public function test_admin_updates_record_directly(): void
     {
         $this->correct()->assertRedirect('/attendance/'.$this->record->id);
@@ -136,7 +136,7 @@ class AdminAttendanceDetailTest extends TestCase
         $this->assertSame(2, $this->record->breaks()->count());
     }
 
-    // 管理者が直した内容は、一般ユーザーの詳細画面にも出る（FN040-2）
+    // 管理者が直した内容は、一般ユーザーの詳細画面にも出る（FN040）
     public function test_updated_record_is_shown_to_user(): void
     {
         $this->correct();
@@ -146,7 +146,7 @@ class AdminAttendanceDetailTest extends TestCase
             ->assertSee('value="12:15"', false);
     }
 
-    // 一般ユーザーは、ほかの人の勤怠を直せない（今までどおり 403。管理者の分かれ道で穴が開いていないか）
+    // 一般ユーザーは、ほかの人の勤怠を直せない（403）
     public function test_other_user_cannot_update_record(): void
     {
         $other = User::factory()->create();

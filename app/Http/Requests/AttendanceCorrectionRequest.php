@@ -18,7 +18,7 @@ class AttendanceCorrectionRequest extends FormRequest
     // 決まりは基本設計書のバリデーション表のとおり
     public function rules(): array
     {
-        // 退勤前（退勤が空欄）でも申請できる。before_or_equal などの比べる決まりは、date_format と一緒なら相手が空のとき通すので、そのまま書ける
+        // 退勤が空欄でも申請できる（date_format と一緒の比べる決まりは、相手が空なら通る）
         $hasClockOut = $this->filled('new_clock_out');
 
         return [
@@ -77,14 +77,14 @@ class AttendanceCorrectionRequest extends FormRequest
                 return;
             }
 
-            // 開始と終了がそろった休憩だけを、開始の早い順に並べる。index は画面の何番目の欄か（エラーを出す場所）
+            // index はエラーを出す欄の番号
             $breaks = collect($this->input('new_break_in', []))
                 ->map(fn ($in, $index) => ['index' => $index, 'in' => $in, 'out' => $this->input("new_break_out.$index")])
                 ->filter(fn ($break) => $break['in'] !== null && $break['out'] !== null)
                 ->sortBy('in')
                 ->values();
 
-            // 隣り合う2つを比べ、後の休憩が、前の休憩の終わりより前に始まっていたら重なり。同じ時刻はよい
+            // 前の休憩の終わりより前に始まっていたら重なり（同じ時刻は可）
             for ($i = 1; $i < $breaks->count(); $i++) {
                 if ($breaks[$i]['in'] < $breaks[$i - 1]['out']) {
                     $validator->errors()->add('new_break_in.'.$breaks[$i]['index'], '休憩時間が不適切な値です');

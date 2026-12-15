@@ -23,19 +23,14 @@ class AttendanceRecordController extends Controller
      */
     public function index(IndexAttendanceRecordRequest $request): AnonymousResourceCollection
     {
-        // 一覧でも、ユーザーと休憩を一緒に読む（休憩の合計を出すため。N+1 対策）
+        // 休憩の合計を出すため、ユーザーと休憩を一緒に読む（N+1 対策）
         $attendanceRecords = AttendanceRecord::with(['user', 'breaks'])
-            // 送られた絞り込みだけを効かせる。when() は、1番目の値が空なら何もしない
-            // その人の勤怠だけ
             ->when($request->input('user_id'), fn ($query, $userId) => $query->where('user_id', $userId))
-            // その日の勤怠だけ
             ->when($request->input('date'), fn ($query, $date) => $query->where('date', $date))
-            // その月の勤怠だけ（'2023-06' なら、'2023-06-' で始まる日付）
             ->when($request->input('month'), fn ($query, $month) => $query->where('date', 'like', $month.'-%'))
             ->latest('date')
-            // 同じ日付の勤怠が並んでも、ページをまたいで重なったり抜けたりしないよう、id でも並べる
+            // 同じ日付が並んでも、ページをまたいで重なったり抜けたりしないよう id でも並べる
             ->orderByDesc('id')
-            // 1ページの件数は、送られなければ 20
             ->paginate($request->input('per_page', 20));
 
         return AttendanceRecordResource::collection($attendanceRecords);
@@ -49,7 +44,7 @@ class AttendanceRecordController extends Controller
      */
     public function show(AttendanceRecord $attendanceRecord): AttendanceRecordResource
     {
-        // 詳細では関連を全部読む。Resource は読んだ関連だけを JSON に入れる
+        // Resource は読んだ関連だけを JSON に入れるので、詳細では全部読む
         $attendanceRecord->load(['user', 'breaks', 'applications']);
 
         return new AttendanceRecordResource($attendanceRecord);
@@ -63,7 +58,7 @@ class AttendanceRecordController extends Controller
      */
     public function store(StoreAttendanceRecordRequest $request): JsonResponse
     {
-        // user_id は送られた値ではなく、ログイン中のユーザーから付ける（他人の勤怠を作れないように）
+        // 他人の勤怠を作れないよう、user_id はログイン中のユーザーから付ける
         $attendanceRecord = $request->user()->attendanceRecords()->create($request->validated());
         $attendanceRecord->load(['user', 'breaks']);
 
@@ -79,7 +74,7 @@ class AttendanceRecordController extends Controller
      */
     public function update(UpdateAttendanceRecordRequest $request, AttendanceRecord $attendanceRecord): AttendanceRecordResource
     {
-        // 本人か管理者かは、UpdateAttendanceRecordRequest の authorize() が入力チェックより先に確かめ済み
+        // 本人か管理者かは、UpdateAttendanceRecordRequest の authorize() で確かめ済み
         $attendanceRecord->update($request->validated());
         $attendanceRecord->load(['user', 'breaks']);
 
@@ -94,7 +89,7 @@ class AttendanceRecordController extends Controller
      */
     public function destroy(AttendanceRecord $attendanceRecord): Response
     {
-        // 本人か管理者でなければ、ここで止まって 403 になる（AttendanceRecordPolicy の delete）
+        // 本人か管理者でなければ 403（AttendanceRecordPolicy の delete）
         $this->authorize('delete', $attendanceRecord);
 
         $attendanceRecord->delete();

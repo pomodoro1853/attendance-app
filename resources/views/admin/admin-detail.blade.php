@@ -22,7 +22,7 @@
                     <div class="form__group">
                         <label class="form__header">日付</label>
                         <div class="form__input-group">
-                            {{-- 日付は表示のみ（修正不可）。名前欄と同様に枠線（border）を外す --}}
+                            {{-- 日付は修正できないので、名前欄と同じく枠線を外す --}}
                             <input class="form__input form__input--date" type="text" value="{{ $attendanceRecord['year'] }}" readonly>
                             <input class="form__input form__input--date" type="text" name="new_date" value="{{ $attendanceRecord['date'] }}" readonly>
                         </div>
@@ -51,7 +51,6 @@
                         </div>
                     </div>
 
-                    {{-- 休憩は「休憩」「休憩1」「休憩2」…とセクションを分けて表示 --}}
                     @php
                         $breaks = (isset($attendanceRecord['breaks']) && is_array($attendanceRecord['breaks']))
                             ? $attendanceRecord['breaks'] : [];

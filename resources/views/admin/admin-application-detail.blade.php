@@ -33,7 +33,6 @@
                     <input class="applied-form__input" type="text" value="{{ $application->new_clock_out }}" readonly>
                 </div>
             </div>
-            {{-- 休憩は「休憩」「休憩2」「休憩3」…とセクションを分けて表示 --}}
             @foreach($application->proposalBreaks as $index => $break)
                 <div class="applied-form__group">
                     <label class="applied-form__header">{{ $index === 0 ? '休憩' : '休憩' . ($index + 1) }}</label>

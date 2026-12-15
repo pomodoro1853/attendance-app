@@ -18,16 +18,15 @@ class ApplicationController extends Controller
      */
     public function index(Request $request): View
     {
-        // 管理者には、全員の申請を見せる（US014。FN047・FN048）。一般ユーザーと同じ URL なので、ここで分ける
+        // 一般ユーザーと同じ URL なので、ここで管理者を分ける（FN047・FN048）
         if ($request->user()->admin_status !== false) {
-            // ビューが1行ごとに申請した人と勤怠を使うので、先にまとめて読む（大文字はビューの書き方に合わせる）
+            // N+1 対策。大文字はビューの書き方に合わせる
             $applications = Application::with(['user', 'AttendanceRecord'])->orderBy('id')->get();
 
             return view('admin.admin-application-list', compact('applications'));
         }
 
         $user = $request->user();
-        // 自分の申請だけを、申請した順（古い順）に取る
         $applications = $user->applications()->orderBy('id')->get();
 
         $formattedApplications = $applications->map(fn ($application) => [
@@ -58,16 +57,15 @@ class ApplicationController extends Controller
 
         return view('user.user-detail', [
             'user' => $request->user(),
-            // 値は勤怠ではなく申請から取る。形は勤怠詳細（AttendanceRecordController@show）とそろえる
+            // 勤怠詳細のビューを使うので、値は申請から取り、形は勤怠詳細にそろえる
             'data' => [
                 // ビューの form の送り先が /attendance/{id} なので、申請ではなく勤怠の番号を入れる
                 'id' => $application->attendance_record_id,
-                // null でないので、ビューは「閲覧だけ」の表示になる
+                // null でないので、ビューは閲覧だけの表示になる
                 'application' => $application,
-                // new_date は $casts で日付にしてあるので、そのまま format() が使える
                 'year' => $application->new_date->format('Y年'),
                 'date' => $application->new_date->format('n月j日'),
-                // 時刻の列は $casts が無く文字なので、Carbon に変えてから H:i にする
+                // 時刻の列は $casts が無く文字なので、Carbon に変えてから整える
                 'clock_in' => Carbon::parse($application->new_clock_in)->format('H:i'),
                 // 退勤前の申請は退勤が null
                 'clock_out' => $application->new_clock_out !== null ? Carbon::parse($application->new_clock_out)->format('H:i') : '',
@@ -85,7 +83,6 @@ class ApplicationController extends Controller
      */
     private function formatProposalBreaks(Application $application): array
     {
-        // 休憩中のまま申請したときは、終わりが null
         return $application->proposalBreaks->map(fn ($break) => [
             'break_in' => Carbon::parse($break->break_in)->format('H:i'),
             'break_out' => $break->break_out !== null ? Carbon::parse($break->break_out)->format('H:i') : '',

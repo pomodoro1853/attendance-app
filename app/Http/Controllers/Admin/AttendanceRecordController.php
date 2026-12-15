@@ -26,9 +26,9 @@ class AttendanceRecordController extends Controller
             'date' => $date,
             'previousDay' => $date->copy()->subDay()->toDateString(),
             'nextDay' => $date->copy()->addDay()->toDateString(),
-            // 一般ユーザー全員。ビューはこの順に1人ずつ回し、その日の勤怠がある人だけ行を出す
+            // ビューはこの順に1人ずつ回し、その日の勤怠がある人だけ行を出す
             'users' => User::where('admin_status', false)->orderBy('id')->get(),
-            // その日の全員の勤怠。休憩も一緒に読み込み、合計の計算で1行ごとに SQL が走るのを防ぐ（N+1 対策）
+            // 休憩も一緒に読む（N+1 対策）
             'attendanceRecords' => AttendanceRecord::with('breaks')->where('date', $date->toDateString())->get(),
         ]);
     }
