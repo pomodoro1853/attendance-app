@@ -140,13 +140,13 @@ class AttendanceCorrectionTest extends TestCase
             ->assertSeeInOrder([$this->user->name, '09:30', '18:00', '電車遅延のため']);
     }
 
-    // 申請したあとは、詳細画面が閲覧だけになり「承認待ちのため修正できません」が出る（FN027。文言は提供ビューのまま）
+    // 申請したあとは、詳細画面が閲覧だけになり「承認待ちのため修正はできません。」が出る（FN027。文言は機能要件一覧とテストケース一覧の文）
     public function test_detail_is_readonly_while_pending(): void
     {
         $this->correct();
 
         $this->actingAs($this->user)->get('/attendance/'.$this->record->id)
-            ->assertSee('承認待ちのため修正できません')
+            ->assertSee('承認待ちのため修正はできません。')
             ->assertDontSee('form__button--submit', false);
     }
 

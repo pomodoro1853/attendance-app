@@ -64,22 +64,22 @@ class ApplicationDetailTest extends TestCase
             ->assertSee('action="'.url('/attendance/'.$this->application->attendance_record_id).'"', false);
     }
 
-    // 承認待ちの申請は「承認待ちのため修正できません」が出て、修正のボタンが無い
+    // 承認待ちの申請は「承認待ちのため修正はできません。」が出て、修正のボタンが無い
     public function test_pending_application_is_readonly(): void
     {
         $this->openDetail()
-            ->assertSee('承認待ちのため修正できません')
+            ->assertSee('承認待ちのため修正はできません。')
             ->assertDontSee('<button class="form__button--submit" type="submit">修正</button>', false);
     }
 
-    // 承認済みの申請では「承認待ちのため修正できません」を出さない（もう承認待ちではないため）
+    // 承認済みの申請では「承認待ちのため修正はできません。」を出さない（もう承認待ちではないため）
     public function test_approved_application_has_no_pending_message(): void
     {
         $this->application->update(['approval_status' => Application::STATUS_APPROVED]);
 
         $this->openDetail()
             ->assertOk()
-            ->assertDontSee('承認待ちのため修正できません');
+            ->assertDontSee('承認待ちのため修正はできません。');
     }
 
     // 他の人の申請は見られない
