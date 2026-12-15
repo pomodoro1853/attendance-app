@@ -37,16 +37,9 @@ class AttendanceRecord extends Model
      */
     private function breakSeconds(): int
     {
-        $seconds = 0;
+        $finishedBreaks = $this->breaks->filter(fn ($break) => $break->break_out !== null);
 
-        foreach ($this->breaks as $break) {
-            if ($break->break_out === null) {
-                continue;
-            }
-            $seconds += Carbon::parse($break->break_in)->diffInSeconds(Carbon::parse($break->break_out));
-        }
-
-        return $seconds;
+        return $finishedBreaks->sum(fn ($break) => Carbon::parse($break->break_in)->diffInSeconds(Carbon::parse($break->break_out)));
     }
 
     /**
