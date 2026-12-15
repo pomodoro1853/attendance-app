@@ -33,6 +33,8 @@ class AttendanceRecordController extends Controller
             // その月の勤怠だけ（'2023-06' なら、'2023-06-' で始まる日付）
             ->when($request->input('month'), fn ($query, $month) => $query->where('date', 'like', $month.'-%'))
             ->latest('date')
+            // 同じ日付の勤怠が並んでも、ページをまたいで重なったり抜けたりしないよう、id でも並べる
+            ->orderByDesc('id')
             // 1ページの件数は、送られなければ 20
             ->paginate($request->input('per_page', 20));
 
@@ -77,9 +79,7 @@ class AttendanceRecordController extends Controller
      */
     public function update(UpdateAttendanceRecordRequest $request, AttendanceRecord $attendanceRecord): AttendanceRecordResource
     {
-        // 本人か管理者でなければ、ここで止まって 403 になる（AttendanceRecordPolicy の update）
-        $this->authorize('update', $attendanceRecord);
-
+        // 本人か管理者かは、UpdateAttendanceRecordRequest の authorize() が入力チェックより先に確かめ済み
         $attendanceRecord->update($request->validated());
         $attendanceRecord->load(['user', 'breaks']);
 

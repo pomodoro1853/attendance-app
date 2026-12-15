@@ -5,9 +5,17 @@ namespace App\Http\Requests\Api\V1;
 use App\Models\AttendanceRecord;
 use Illuminate\Validation\Rule;
 
-// 公開API の勤怠更新の入力チェック（AP04・FN061）。エラーの文と authorize() は登録と同じものを引き継ぐ
+// 公開API の勤怠更新の入力チェック（AP04・FN061）。エラーの文は登録と同じものを引き継ぐ
 class UpdateAttendanceRecordRequest extends StoreAttendanceRecordRequest
 {
+    /**
+     * この勤怠を更新してよい人か（FN067。本人か管理者）。入力チェックより先に動くので、他人には 422 ではなく 403 を返せる
+     */
+    public function authorize(): bool
+    {
+        return $this->user()->can('update', $this->route('attendanceRecord'));
+    }
+
     /**
      * 決まりは登録（AP03）と同じ。PATCH で一部だけ送られてもよいように、どれも sometimes を付ける
      *

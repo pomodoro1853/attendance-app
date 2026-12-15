@@ -236,6 +236,16 @@ class AttendanceRecordApiUpdateTest extends TestCase
         $this->assertDatabaseHas('attendance_records', ['id' => $this->record->id, 'comment' => null]);
     }
 
+    // ほかの人の勤怠に正しくない中身を送っても、入力チェックの 422 より先に 403 が返る（FN067。エラーの文から他人の勤怠の様子を知られないため）
+    public function test_other_user_gets_403_even_with_invalid_data(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+
+        $this->putRecord($this->record->id, ['clock_in' => 'abc'])
+            ->assertForbidden()
+            ->assertExactJson(['error' => 'この操作を実行する権限がありません。']);
+    }
+
     // 管理者は、ほかの人の勤怠も更新できる（FN067 の「本人または管理者」）
     public function test_admin_can_update_others_record(): void
     {
