@@ -80,8 +80,8 @@ cp .env.example .env
 
 ```
 docker run --rm \
- -u ""$(id -u):$(id -g)"" \
- -v ""$(pwd):/var/www/html"" -w /var/www/html \
+ -u "$(id -u):$(id -g)" \
+ -v "$(pwd):/var/www/html" -w /var/www/html \
  -e COMPOSER_CACHE_DIR=/tmp/composer_cache \
  laravelsail/php82-composer:latest \
  composer create-project laravel/laravel:^10.0 attendance-app
@@ -91,7 +91,7 @@ cd attendance-app
 2. Laravel Sail を導入（mysql, mailpit）
 
 ```
-docker run --rm -u ""$(id -u):$(id -g)"" -v ""$(pwd):/var/www/html"" -w /var/www/html \
+docker run --rm -u "$(id -u):$(id -g)" -v "$(pwd):/var/www/html" -w /var/www/html \
  laravelsail/php82-composer:latest \
  php artisan sail:install --with=mysql,mailpit
 ```
@@ -105,14 +105,17 @@ compose.yaml を開き、mysql サービスの後に以下の設定を追加し�
 
 ```
 phpmyadmin:
-image: 'phpmyadmin:latest'
-ports: - '${FORWARD_PHPMYADMIN_PORT:-8080}:80'
+  image: 'phpmyadmin:latest'
+  ports:
+    - '${FORWARD_PHPMYADMIN_PORT:-8080}:80'
   environment:
     PMA_HOST: mysql
     PMA_USER: '${DB_USERNAME}'
-PMA_PASSWORD: '${DB_PASSWORD}'
-networks: - sail
-depends_on: - mysql
+    PMA_PASSWORD: '${DB_PASSWORD}'
+  networks:
+    - sail
+  depends_on:
+    - mysql
 ```
 
 4. .env を編集（DB / メール）
@@ -177,7 +180,7 @@ open Preparedblade-mockcase-Attendance   # macOS の場合
 3. resources/ と public/images/ を自分のプロジェクトに移入
    クローンしたフォルダ内の resources/ を、自分のLaravelプロジェクトの resources/ に 上書き でコピー（またはドラッグ＆ドロップ）してください。
 
-続けて、クローンしたフォルダ内の public/images/ を、自分のLaravelプロジェクトの public/ に 上書き でコピーしてください。ヘッダーのロゴ（logo.svg）と、勤怠一覧画面で使用するアイコン（arrow.png / calender.png）が含まれます。
+続けて、クローンしたフォルダ内の public/images/ を、自分のLaravelプロジェクトの public/ に 上書き でコピーしてください。ヘッダーのロゴ（logo.svg）と、勤怠一覧画面で使用するアイコン（arrow.png / calender.png）が含まれます。※ このリポジトリでは calender.png を calendar.png に名前を変えています。
 
 4. クローンしたフォルダの削除
    移入が完了したら、クローンした Preparedblade-mockcase-Attendance フォルダは不要です。 Finder（またはエクスプローラー）上でゴミ箱に移動してください。
@@ -274,6 +277,31 @@ refresh: true,
 
 ```bash
 ./vendor/bin/sail artisan test
+```
+
+## 公開APIの試し方
+
+一覧（GET）と詳細（GET）はログインなしで使えます。登録・更新・削除にはトークン（Bearer）が要ります。
+
+- トークンを作る（user1 の分。表示された文字列を控える）
+
+```
+./vendor/bin/sail artisan tinker --execute="echo App\Models\User::find(1)->createToken('test')->plainTextToken;"
+```
+
+- 一覧を取る
+
+```
+curl -H "Accept: application/json" http://localhost/api/v1/attendance-records
+```
+
+- 勤怠を登録する（`<トークン>` を控えた文字列に置き換える）
+
+```
+curl -X POST http://localhost/api/v1/attendance-records \
+ -H "Accept: application/json" -H "Content-Type: application/json" \
+ -H "Authorization: Bearer <トークン>" \
+ -d '{"date":"2030-01-01","clock_in":"09:00:00","clock_out":"18:00:00"}'
 ```
 
 ## 使用技術
